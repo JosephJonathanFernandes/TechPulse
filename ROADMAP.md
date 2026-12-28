@@ -1,0 +1,22 @@
+# TechPulse — Development Roadmap (`ROADMAP.md`)
+
+## V1 — Core Personal Intelligence System (Complete)
+| Milestone | Name | Priority | Completion Criterion |
+|---|---|---|---|
+| **M1** | Foundation & Database | Essential | Flask app factory boots cleanly, SQLAlchemy models & Alembic migrations work, 22 sources seeded. |
+| **M2** | Source Ingestion | Essential | RSS and official API adapters work with UTC normalization, dedup, `CollectionRun` logs, and fault isolation. |
+| **M3** | Intelligence Pipeline | Essential | Multi-label classification, TF-IDF event clustering (without false merges), and deterministic explainable scoring. |
+| **M4** | AI Explanations | Essential | Provider-abstracted LLM adapter, strict JSON + citation validation, retry-once, summary versioning, zero fabrication. |
+| **M5** | Web Dashboard | Essential | All 11 dark-UI dashboard pages + quick drawer + search/filters + manual merge/split + REST API usable without WhatsApp. |
+| **M6** | Notifications & WhatsApp | Essential | 5-gate alert pipeline, daily digest generator, official WhatsApp Cloud API adapter, webhook verification, test mode, `DeliveryLog`. |
+| **M7** | Personalization & Trends | Enhancement | Topic interest weight sliders feeding `R`, trend velocity detection, weekly report, related-event discovery. |
+| **M8** | Reliability & Deployment | Essential | Pytest suite green, 100-article evaluation benchmark, single-instance scheduler lock, SQLite hot backup/restore, security review. |
+
+## V2 — Connected Technology Intelligence (Complete)
+| Milestone | Name | Completion Criterion |
+|---|---|---|
+| **V2.1** | Knowledge Graph & Cross-Domain Discovery | `Entity`, `EventEntity`, `EventRelation` models, deterministic entity extraction, explicit cross-domain bridges (`QUANTUM ↔ CYBERSECURITY`, `AI ↔ CYBERSECURITY`, etc.), interactive Canvas `/graph` page & `/api/graph`. |
+| **V2.2** | CPU-Only Semantic LSA Similarity | `LsaSimilarityBackend` (`TfidfVectorizer` + `TruncatedSVD`) alongside optional `EmbeddingSimilarityBackend`. |
+| **V2.3** | Research-Paper Citation & Study Analysis | `ResearchPaper` model, arXiv/DOI/GitHub extraction, opt-in OpenAlex & Semantic Scholar enrichment, impact score & velocity. |
+| **V2.4** | Advanced Anomaly Detection & Weak Signals | 4 statistical detectors (`topic_burst`, `weak_signal`, `cross_domain_convergence`, `source_spike`), `/signals` console & ack/dismiss API. |
+| **V2.5** | Adaptive Personalization & Study Queue | `UserFeedback` loop updating `UserInterest` weights, entity affinity ranking, `/study` "Worth Studying Next" queue. |

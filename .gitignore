@@ -1,0 +1,32 @@
+# Virtual environment
+.venv/
+venv/
+
+# Secrets & environment
+.env
+*.pem
+*.key
+
+# Database & runtime state
+instance/*.db
+instance/*.db-wal
+instance/*.db-shm
+instance/*.db-journal
+instance/backups/
+instance/scheduler.lock
+instance/*.log
+logs/
+
+# Python cache & tests
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

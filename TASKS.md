@@ -1,0 +1,19 @@
+# TechPulse — Implementation Checklist (`TASKS.md`)
+
+## V1
+- [x] **M1 — Foundation & Database**: venv, deps, config, docs, Flask app factory, models, migrations, seed script
+- [x] **M2 — Source Ingestion**: `SourceAdapter`, `RSSAdapter`, `APIAdapter` (CISA KEV, NIST NVD), `CollectorManager`, CLI runner
+- [x] **M3 — Intelligence Pipeline**: Layer 1 filters, article dedup, multi-label classifier, TF-IDF event clusterer, deterministic importance scorer
+- [x] **M4 — AI Explanations**: `LLMProvider` abstraction (Gemini/OpenAI/Mock), strict JSON & URL citation validator, retry-once, summary versioning
+- [x] **M5 — Web Dashboard**: Corvus-inspired dark UI, all 11 pages, slide-over assessment drawer, Chart.js charts, REST API
+- [x] **M6 — Notifications & WhatsApp**: 5-gate alerts, daily digest generator, WhatsApp Cloud API provider, webhook HMAC verification, test mode, delivery logs
+- [x] **M7 — Personalization & Trends**: Interest weight sliders, trend velocity detector, weekly report, related-event discovery
+- [x] **M8 — Reliability & Verification**: Scheduler file lock, SQLite backup/restore, 100-article evaluation benchmark, demo seed data, full pytest suite, live server smoke test
+
+## V2 — Connected Technology Intelligence
+- [x] **V2.1 — Data Models & Migration**: `Entity`, `EventEntity`, `EventRelation`, `ResearchPaper`, `AnomalySignal`, `UserFeedback` + Alembic migration `fab4646c4589`
+- [x] **V2.2 — Knowledge Graph & LSA Backend**: `LsaSimilarityBackend`, deterministic entity extraction, cross-domain bridge discovery, graph JSON export
+- [x] **V2.3 — Research-Paper Citation Analysis**: arXiv/DOI/GitHub extraction, OpenAlex & Semantic Scholar providers, citation velocity & impact score
+- [x] **V2.4 — Anomaly Detection & Weak Signals**: `topic_burst`, `weak_signal`, `cross_domain_convergence`, `source_spike` detectors + lifecycle actions
+- [x] **V2.5 — Adaptive Personalization & Study Queue**: Feedback weight learning, entity affinity ranking, "Worth Studying Next" queue
+- [x] **V2.6 — Pipeline, Scheduler, UI & Verification**: `scripts/run_v2_analysis.py`, 4h scheduler job, `/graph`, `/signals`, `/study`, event detail enhancements, V2 REST API, full pytest suite

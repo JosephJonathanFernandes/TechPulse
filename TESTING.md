@@ -1,0 +1,34 @@
+# TechPulse — Testing & Evaluation Strategy (`TESTING.md`)
+
+## 1. Automated Pytest Suite
+Run with:
+```powershell
+.\.venv\Scripts\pytest.exe -v
+```
+
+| Test Module | Coverage |
+|---|---|
+| `tests/test_collectors.py` | `RSSAdapter`, `APIAdapter` (CISA KEV, NIST NVD), source failure isolation, `CollectionRun` persistence |
+| `tests/test_deduplication.py` | URL canonicalization, title/content hashing, zero duplicate re-imports, clustering consolidation vs false-friend separation |
+| `tests/test_classification.py` | Multi-label primary categories across all 6 domains, secondary tags, promotional filtering |
+| `tests/test_scoring.py` | Formula exactness, determinism, explanation persistence, score history, security override, verification separation, interest weight impact |
+| `tests/test_summaries.py` | Strict JSON schema validation, hallucinated URL rejection, retry-once, no fabrication on double failure, versioning |
+| `tests/test_notifications.py` | 5-gate alert filtering, idempotency + cooldown, daily digest formatting, WhatsApp Cloud API retry/backoff, `DeliveryLog`, webhook challenge & HMAC verification, test mode |
+| `tests/test_routes.py` | All 11 V1 dashboard pages, search/filters, save toggle, manual merge/split, source CRUD/toggle, alert acknowledgment, digest preview, webhook routes |
+| `tests/test_reliability.py` | Single-instance scheduler lock, SQLite backup/restore roundtrip, 100-article evaluation benchmark thresholds, no-secret static scan |
+| `tests/test_v2_intelligence.py` | V2 entity extraction, `LsaSimilarityBackend`, cross-domain bridges & graph export, mocked OpenAlex/Semantic Scholar citation enrichment, 4 anomaly detectors + ack/dismiss, adaptive feedback & study queue, `/graph`, `/signals`, `/study` pages and V2 JSON APIs |
+
+## 2. 100-Article Labeled Evaluation Benchmark
+Run with:
+```powershell
+.\.venv\Scripts\python.exe scripts\evaluate_pipeline.py
+```
+
+Dataset: `tests/data/labeled_articles_100.json` covering all 6 domains, multi-source event clusters, exact duplicates, false-friend keyword-sharing non-clusters, confirmed CVEs, unverified rumors, and promotional noise.
+
+Target thresholds:
+- Critical Alert Precision >= `0.90`
+- Event Clustering Precision >= `0.85`
+- Event Clustering Recall >= `0.80`
+- Multi-label Classification Micro F1 >= `0.85`
+- Duplicate Notification Rate == `0.0%`
