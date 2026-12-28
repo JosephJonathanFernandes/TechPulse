@@ -27,10 +27,11 @@ description: >-
      }
      if (-not $ready) { throw "Flask server did not become ready within 25s" }
      $urls = @(
-       "/", "/news", "/events/1", "/ai", "/cybersecurity", "/quantum",
+       "/", "/news", "/briefings", "/events/1", "/ai", "/cybersecurity", "/quantum",
        "/research", "/trends", "/saved", "/sources", "/settings",
        "/graph", "/signals", "/study",
-       "/api/health", "/api/events", "/api/graph", "/api/signals", "/api/study-queue"
+       "/api/health", "/api/events", "/api/graph", "/api/signals", "/api/study-queue",
+       "/api/export/events.csv", "/api/export/digest.md"
      )
      foreach ($u in $urls) {
        $r = Invoke-WebRequest -Uri "http://127.0.0.1:5000$u" -UseBasicParsing -TimeoutSec 10

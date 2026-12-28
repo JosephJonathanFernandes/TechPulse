@@ -41,6 +41,25 @@ cd c:\Users\Joseph\Desktop\projects\techpulse
 | `.\.venv\Scripts\python.exe scripts\generate_digest.py --dry-run` | Preview the formatted daily intelligence briefing (`--send` queues/delivers) |
 | `.\.venv\Scripts\python.exe scripts\evaluate_pipeline.py` | Run the 100-article labeled benchmark and print precision, recall, and F1 |
 | `.\.venv\Scripts\python.exe scripts\backup_db.py` | Hot-backup SQLite database with integrity check (`--restore <file>`) |
+| `.\scripts\start_techpulse.ps1` | Launch both web dashboard and standalone scheduler cleanly on Windows 11 |
+| `.\scripts\install_backup_task.ps1 -DryRun` | Preview daily Windows Scheduled Task backup registration |
+
+## Docker Deployment (Optional Always-On)
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
+```
+
+Runs `web` (port `127.0.0.1:5000`) and `scheduler` as separate containers sharing `./instance:/app/instance`.
+
+## Exports & Briefings (`/briefings`)
+
+- `GET /api/export/digest.md` — Markdown daily briefing with clickable source links
+- `GET /api/export/weekly.md` — Markdown weekly intelligence report
+- `GET /api/export/events.csv` — CSV event export
+- `GET /api/export/events.json` — JSON archive export
+- `POST /api/sources/<id>/test` — Live dry-run source connectivity test (zero DB writes)
 
 ## Running Tests
 

@@ -4,7 +4,7 @@ Personal technology intelligence system: **Python 3.14 / Flask / SQLite** modula
 
 ## Commands (Windows PowerShell 5.1)
 
-Run from `c:\Users\Joseph\Desktop\projects\techpulse` via `.venv\Scripts\`. No linter/typechecker is configured in `requirements.txt`.
+Run from `c:\Users\Joseph\Desktop\projects\techpulse` via `.venv\Scripts\`. Tooling config lives in `pyproject.toml` (`pytest` + optional `ruff` rules); CI runs via `.github/workflows/ci.yml`.
 
 ```powershell
 # Setup

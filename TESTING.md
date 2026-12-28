@@ -17,6 +17,7 @@ Run with:
 | `tests/test_routes.py` | All 11 V1 dashboard pages, search/filters, save toggle, manual merge/split, source CRUD/toggle, alert acknowledgment, digest preview, webhook routes |
 | `tests/test_reliability.py` | Single-instance scheduler lock, SQLite backup/restore roundtrip, 100-article evaluation benchmark thresholds, no-secret static scan |
 | `tests/test_v2_intelligence.py` | V2 entity extraction, `LsaSimilarityBackend`, cross-domain bridges & graph export, mocked OpenAlex/Semantic Scholar citation enrichment, 4 anomaly detectors + ack/dismiss, adaptive feedback & study queue, `/graph`, `/signals`, `/study` pages and V2 JSON APIs |
+| `tests/test_v3_ops_and_exports.py` | CSV/JSON/Markdown export endpoints, `/briefings` page, dry-run `POST /api/sources/<id>/test` (no DB writes), presence of `pyproject.toml`, CI workflow, Docker & Windows ops scripts |
 
 ## 2. 100-Article Labeled Evaluation Benchmark
 Run with:

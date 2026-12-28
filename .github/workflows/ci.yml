@@ -1,0 +1,55 @@
+name: TechPulse CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-eval:
+    name: Tests & Benchmark (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Run 100-article evaluation benchmark
+        run: python scripts/evaluate_pipeline.py
+
+      - name: Smoke-check source seeder and digest dry-run
+        shell: bash
+        run: |
+          DATABASE_URL="sqlite:///:memory:" python -c "
+          from app import create_app
+          from app.extensions import db
+          from scripts.seed_sources import seed_all
+          from app.services.digest_service import build_daily_digest, format_daily_digest_text
+          app = create_app('testing')
+          with app.app_context():
+              db.create_all()
+              stats = seed_all()
+              assert stats['total_sources'] >= 20
+              txt = format_daily_digest_text(build_daily_digest())
+              assert 'TECHPULSE' in txt
+          print('CI smoke check OK:', stats)
+          "

@@ -20,3 +20,10 @@
 | **V2.3** | Research-Paper Citation & Study Analysis | `ResearchPaper` model, arXiv/DOI/GitHub extraction, opt-in OpenAlex & Semantic Scholar enrichment, impact score & velocity. |
 | **V2.4** | Advanced Anomaly Detection & Weak Signals | 4 statistical detectors (`topic_burst`, `weak_signal`, `cross_domain_convergence`, `source_spike`), `/signals` console & ack/dismiss API. |
 | **V2.5** | Adaptive Personalization & Study Queue | `UserFeedback` loop updating `UserInterest` weights, entity affinity ranking, `/study` "Worth Studying Next" queue. |
+
+## V3 — Exports, CI/CD & Production Ops (Complete)
+| Milestone | Name | Completion Criterion |
+|---|---|---|
+| **V3.1** | Exports & Briefings Console | `export_service.py` (CSV/JSON/Markdown), `/briefings` page, `/api/export/*` download routes. |
+| **V3.2** | Live Source Connection Tester | `POST /api/sources/<id>/test` dry-run endpoint and **Test** button on `/sources`. |
+| **V3.3** | CI/CD, Tooling & Deployment | `pyproject.toml` (`pytest` + `ruff`), `.github/workflows/ci.yml` (Ubuntu + Windows matrix), `Dockerfile`, `docker-compose.yml`, `scripts/start_techpulse.ps1`, `scripts/install_backup_task.ps1`. |

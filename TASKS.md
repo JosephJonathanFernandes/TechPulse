@@ -17,3 +17,9 @@
 - [x] **V2.4 — Anomaly Detection & Weak Signals**: `topic_burst`, `weak_signal`, `cross_domain_convergence`, `source_spike` detectors + lifecycle actions
 - [x] **V2.5 — Adaptive Personalization & Study Queue**: Feedback weight learning, entity affinity ranking, "Worth Studying Next" queue
 - [x] **V2.6 — Pipeline, Scheduler, UI & Verification**: `scripts/run_v2_analysis.py`, 4h scheduler job, `/graph`, `/signals`, `/study`, event detail enhancements, V2 REST API, full pytest suite
+
+## V3 — Exports, CI/CD & Production Ops
+- [x] **V3.1 — Exports & Briefings Console**: `app/services/export_service.py`, `/briefings`, `/api/export/{events.csv,events.json,digest.md,weekly.md}`
+- [x] **V3.2 — Live Source Tester**: `POST /api/sources/<id>/test` dry-run endpoint + **Test** button on `/sources`
+- [x] **V3.3 — Tooling, CI & Deployment**: `pyproject.toml`, `.github/workflows/ci.yml`, `Dockerfile`, `docker-compose.yml`, `scripts/start_techpulse.ps1`, `scripts/install_backup_task.ps1`
+- [x] **V3.4 — V3 Tests & Verification**: `tests/test_v3_ops_and_exports.py`, 22-route live smoke test, phased commits & push
