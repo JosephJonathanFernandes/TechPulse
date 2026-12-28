@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TechPulse — Technology Intelligence{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/techpulse.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="tp-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="tp-sidebar">
+      <a href="{{ url_for('dashboard.overview') }}" class="tp-brand">
+        <span class="tp-brand-dot"></span>
+        <span>TechPulse</span>
+      </a>
+
+      <div class="tp-nav-section">Global</div>
+      <a href="{{ url_for('dashboard.overview') }}" class="tp-nav-link {{ 'active' if active_page == 'overview' }}">
+        <span>Overview</span>
+        {% if nav_pending_alerts > 0 %}
+          <span class="tp-nav-badge critical">{{ nav_pending_alerts }}</span>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('news.news_feed') }}" class="tp-nav-link {{ 'active' if active_page == 'news' }}">
+        <span>News Feed</span>
+      </a>
+
+      <div class="tp-nav-section">Intelligence Domains</div>
+      <a href="{{ url_for('dashboard.ai_page') }}" class="tp-nav-link {{ 'active' if active_page == 'ai' }}">
+        <span>AI</span>
+      </a>
+      <a href="{{ url_for('dashboard.cybersecurity_page') }}" class="tp-nav-link {{ 'active' if active_page == 'cybersecurity' }}">
+        <span>Cybersecurity</span>
+      </a>
+      <a href="{{ url_for('dashboard.quantum_page') }}" class="tp-nav-link {{ 'active' if active_page == 'quantum' }}">
+        <span>Quantum</span>
+      </a>
+      <a href="{{ url_for('dashboard.research_page') }}" class="tp-nav-link {{ 'active' if active_page == 'research' }}">
+        <span>Research</span>
+      </a>
+
+      <div class="tp-nav-section">Analysis</div>
+      <a href="{{ url_for('dashboard.trends_page') }}" class="tp-nav-link {{ 'active' if active_page == 'trends' }}">
+        <span>Trends</span>
+      </a>
+      <a href="{{ url_for('dashboard.graph_page') }}" class="tp-nav-link {{ 'active' if active_page == 'graph' }}">
+        <span>Intelligence Graph</span>
+      </a>
+      <a href="{{ url_for('dashboard.signals_page') }}" class="tp-nav-link {{ 'active' if active_page == 'signals' }}">
+        <span>Weak Signals</span>
+        {% if nav_active_signals > 0 %}
+          <span class="tp-nav-badge">{{ nav_active_signals }}</span>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('dashboard.study_page') }}" class="tp-nav-link {{ 'active' if active_page == 'study' }}">
+        <span>Study Queue</span>
+      </a>
+      <a href="{{ url_for('dashboard.saved_page') }}" class="tp-nav-link {{ 'active' if active_page == 'saved' }}">
+        <span>Saved</span>
+      </a>
+
+      <div class="tp-nav-section">System</div>
+      <a href="{{ url_for('settings.sources_page') }}" class="tp-nav-link {{ 'active' if active_page == 'sources' }}">
+        <span>Sources</span>
+        <span class="tp-nav-badge">{{ nav_total_sources }}</span>
+      </a>
+      <a href="{{ url_for('settings.settings_page') }}" class="tp-nav-link {{ 'active' if active_page == 'settings' }}">
+        <span>Settings</span>
+      </a>
+
+      <div class="mt-auto pt-3 px-2 small" style="color: var(--tp-text-dim); border-top: 1px solid var(--tp-border);">
+        <div>{{ app_timezone }}</div>
+        <div class="mt-1">
+          LLM: <span class="{{ 'text-success' if ai_enabled else 'text-secondary' }}">{{ 'ON' if ai_enabled else 'OFF' }}</span>
+          · WA: <span class="{{ 'text-success' if (whatsapp_enabled and not whatsapp_test_mode) else 'text-warning' }}">{{ 'LIVE' if (whatsapp_enabled and not whatsapp_test_mode) else 'TEST' }}</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="tp-main">
+      <header class="tp-topbar">
+        <form class="tp-search-form" action="{{ url_for('dashboard.overview') }}" method="get">
+          <input class="tp-search-input" type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search events, CVEs, models, research…">
+        </form>
+        <div class="d-flex align-items-center gap-2">
+          <span class="tp-status-pill ok">{{ nav_total_events }} Events</span>
+          <span class="tp-status-pill">{{ nav_total_sources }} Sources</span>
+        </div>
+      </header>
+
+      <main class="tp-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for cat, msg in messages %}
+              <div class="alert alert-{{ cat }} alert-dismissible fade show py-2 small" role="alert">
+                {{ msg }}
+                <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-over Quick Assessment Drawer -->
+  <div id="tpDrawerBackdrop" class="tp-drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside id="tpDrawer" class="tp-drawer" aria-label="Quick event assessment">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary-subtle">
+      <span class="small fw-bold text-uppercase" style="color: var(--tp-accent); letter-spacing: 0.08em;">Quick Assessment</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="closeDrawer()">✕</button>
+    </div>
+    <div id="tpDrawerBody"></div>
+  </aside>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/techpulse.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

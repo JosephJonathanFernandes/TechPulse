@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} — TechPulse{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('dashboard.overview') }}" class="small text-secondary">‹ Back to Overview</a>
+</div>
+
+<!-- Header -->
+<div class="tp-card mb-3">
+  <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+    <span class="tp-badge tp-badge-{{ event.priority }}">{{ event.priority }}</span>
+    <span class="tp-badge tp-badge-cat">{{ event.primary_category|cat_label }}</span>
+    {% if event.priority_override %}
+      <span class="tp-badge tp-badge-critical">Security Priority Override</span>
+    {% endif %}
+    <span class="tp-badge {{ 'tp-badge-confirmed' if event.verification_status == 'confirmed' else ('tp-badge-unverified' if event.verification_status == 'unverified' else 'tp-badge-low') }}">
+      Verification: {{ event.verification_status }}
+    </span>
+    <span class="ms-auto small text-secondary">First seen {{ event.first_seen_at|local_dt }} · Updated {{ event.last_seen_at|timeago }}</span>
+  </div>
+  <h3 class="fw-bold mb-2">{{ event.title }}</h3>
+  <div class="d-flex flex-wrap gap-1 mb-3">
+    {% for c in event.categories %}
+      <span class="tp-tag-chip text-info">{{ c }}</span>
+    {% endfor %}
+    {% for t in event.secondary_tags %}
+      <span class="tp-tag-chip">{{ t }}</span>
+    {% endfor %}
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <button class="btn btn-sm {{ 'btn-warning' if is_saved else 'btn-outline-light' }}" onclick="toggleSaveEvent({{ event.id }}, this)">
+      {{ 'Saved ★' if is_saved else 'Save ☆' }}
+    </button>
+    <button class="btn btn-sm btn-outline-info" onclick="triggerSummarize({{ event.id }}, this)">
+      {{ 'Regenerate Explanation' if summary else 'Generate AI Explanation' }}
+    </button>
+    <div class="btn-group btn-group-sm" role="group" aria-label="Adaptive feedback">
+      <button class="btn {{ 'btn-success' if 'upvote' in recent_feedback else 'btn-outline-success' }}" onclick="submitFeedback({{ event.id }}, 'upvote', this)">Useful ▲</button>
+      <button class="btn {{ 'btn-info' if 'studied' in recent_feedback else 'btn-outline-info' }}" onclick="submitFeedback({{ event.id }}, 'studied', this)">Studied ✓</button>
+      <button class="btn {{ 'btn-secondary' if 'not_relevant' in recent_feedback else 'btn-outline-secondary' }}" onclick="submitFeedback({{ event.id }}, 'not_relevant', this)">Not Relevant ▼</button>
+    </div>
+    {% if event.summaries|length > 1 %}
+      <select class="form-select form-select-sm form-select-tp w-auto" onchange="location.href='?version=' + this.value">
+        {% for sv in event.summaries %}
+          <option value="{{ sv.version }}" {{ 'selected' if summary and sv.version == summary.version }}>
+            Summary v{{ sv.version }} ({{ sv.model_name }})
+          </option>
+        {% endfor %}
+      </select>
+    {% endif %}
+  </div>
+  <div id="feedbackStatus" class="small mt-2" style="color: var(--tp-success);"></div>
+</div>
+
+<div class="row g-3">
+  <!-- Technical Explanation & Coverage -->
+  <div class="col-lg-8 d-flex flex-column gap-3">
+    {% if summary %}
+    <div class="tp-card">
+      <div class="tp-card-header">
+        <h6 class="tp-card-title">Technical Analysis — Version {{ summary.version }}</h6>
+        <span class="small text-secondary">{{ summary.model_name }} · {{ summary.generated_at|local_dt }}</span>
+      </div>
+
+      <div class="mb-3">
+        <h6 class="small text-uppercase fw-bold text-info">1. What Happened?</h6>
+        <p class="mb-0 small">{{ summary.what_happened }}</p>
+      </div>
+      <div class="mb-3">
+        <h6 class="small text-uppercase fw-bold text-info">2. What Is Technically New?</h6>
+        <p class="mb-0 small">{{ summary.what_is_new }}</p>
+      </div>
+      <div class="mb-3">
+        <h6 class="small text-uppercase fw-bold text-info">3. How Does It Work?</h6>
+        <p class="mb-0 small">{{ summary.how_it_works }}</p>
+      </div>
+      <div class="mb-3">
+        <h6 class="small text-uppercase fw-bold text-info">4. Why Does It Matter?</h6>
+        <p class="mb-0 small">{{ summary.significance }}</p>
+      </div>
+      <div class="mb-3">
+        <h6 class="small text-uppercase fw-bold text-warning">5. Limitations &amp; Caveats</h6>
+        <p class="mb-0 small">{{ summary.limitations }}</p>
+      </div>
+      <div class="mb-3">
+        <h6 class="small text-uppercase fw-bold text-info">6. What Should You Learn?</h6>
+        <p class="mb-0 small">{{ summary.what_to_learn }}</p>
+      </div>
+      <div class="mb-3">
+        <h6 class="small text-uppercase fw-bold" style="color: var(--tp-purple);">7. What Next? (Analysis)</h6>
+        <p class="mb-0 small">{{ summary.implications }}</p>
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-md-6">
+          <div class="tp-fact-box h-100">
+            <div class="small fw-bold text-uppercase mb-2" style="color: var(--tp-success);">Facts From Sources</div>
+            <ul class="small ps-3 mb-0">
+              {% for f in summary.facts %}<li>{{ f }}</li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="tp-interp-box h-100">
+            <div class="small fw-bold text-uppercase mb-2" style="color: var(--tp-purple);">Interpretation (Analysis)</div>
+            <ul class="small ps-3 mb-0">
+              {% for n in summary.interpretation %}<li>{{ n }}</li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {% if summary.missing_info %}
+      <div class="small text-secondary mb-2"><strong>Missing Information:</strong> {{ summary.missing_info }}</div>
+      {% endif %}
+
+      <div class="small">
+        <strong>Verified Citations:</strong>
+        <ul class="mb-0 ps-3 mt-1">
+          {% for url in summary.citations %}
+            <li><a href="{{ url }}" target="_blank" rel="noopener">{{ url }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    {% else %}
+    <div class="tp-card">
+      <div class="tp-card-header"><h6 class="tp-card-title">Source Facts (No AI Explanation Yet)</h6></div>
+      <p class="small text-secondary mb-2">
+        TechPulse never fabricates AI summaries when <code>AI_ENABLED=false</code> or when an LLM request fails validation. Below is the extracted event description directly from original source coverage:
+      </p>
+      <p class="small mb-0">{{ event.description or "Review the linked source articles below for primary evidence." }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Consolidated Source Coverage & Timeline -->
+    <div class="tp-card">
+      <div class="tp-card-header">
+        <h6 class="tp-card-title">Consolidated Source Coverage ({{ event.article_count }} articles · {{ event.source_count }} sources)</h6>
+      </div>
+      {% for link in event.article_links %}
+        {% set art = link.article %}
+        <div class="py-2 border-bottom border-secondary-subtle">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <a href="{{ art.url }}" target="_blank" rel="noopener" class="fw-semibold">{{ art.title }}</a>
+              <div class="small mt-1" style="color: var(--tp-text-muted);">{{ art.description[:260] }}</div>
+              <div class="small mt-1" style="color: var(--tp-text-dim);">
+                <strong>{{ art.source.name }}</strong> (Reliability {{ "%.0f"|format(art.source.reliability_score) }})
+                · {{ art.published_at|local_dt }} · Match similarity {{ "%.2f"|format(link.similarity_score) }}
+              </div>
+            </div>
+            {% if event.article_count > 1 %}
+              <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="splitArticle({{ event.id }}, {{ art.id }})">Split</button>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Right Column: Score Breakdown, Manual Merge, Related -->
+  <div class="col-lg-4 d-flex flex-column gap-3">
+    <div class="tp-card">
+      <div class="tp-card-header">
+        <h6 class="tp-card-title">Importance Score</h6>
+        <span class="fs-5 fw-bold" style="color: var(--tp-accent);">{{ "%.1f"|format(event.latest_score) }}/100</span>
+      </div>
+      {% if score_record %}
+        {% for label, val, key in [
+          ('Novelty (25%)', score_record.novelty, 'novelty'),
+          ('Technical Sig. (25%)', score_record.technical_significance, 'technical_significance'),
+          ('Impact (20%)', score_record.impact, 'impact'),
+          ('Credibility (15%)', score_record.credibility, 'credibility'),
+          ('Relevance (15%)', score_record.relevance, 'relevance')
+        ] %}
+        <div class="mb-2">
+          <div class="d-flex justify-content-between small mb-1">
+            <span class="text-secondary">{{ label }}</span>
+            <span class="fw-semibold">{{ "%.1f"|format(val) }}</span>
+          </div>
+          <div class="tp-progress"><div class="tp-progress-bar" style="width: {{ val }}%"></div></div>
+          {% set reasons = score_record.explanation_dict.get('reasons', {}).get(key, []) %}
+          {% if reasons %}
+            <div class="small mt-1" style="font-size: 0.72rem; color: var(--tp-text-dim);">{{ reasons|join(' · ') }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+        {% set ov = score_record.explanation_dict.get('reasons', {}).get('override', []) %}
+        {% if ov %}
+          <div class="mt-2 p-2 rounded small" style="background: var(--tp-critical-soft); color: var(--tp-critical);">
+            {{ ov|join(' ') }}
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    {% if score_history|length > 1 %}
+    <div class="tp-card">
+      <div class="tp-card-header"><h6 class="tp-card-title">Scoring History</h6></div>
+      {% for sh in score_history %}
+        <div class="d-flex justify-content-between small py-1 border-bottom border-secondary-subtle">
+          <span class="text-secondary">{{ sh.scored_at|local_dt('%d %b %H:%M') }}</span>
+          <span class="fw-semibold">{{ "%.1f"|format(sh.total_score) }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Manual Merge Correction -->
+    <div class="tp-card">
+      <div class="tp-card-header"><h6 class="tp-card-title">Manual Clustering Correction</h6></div>
+      <div class="small text-secondary mb-2">Merge this event into another active event if they cover the same development:</div>
+      <select id="mergeTargetSelect" class="form-select form-select-sm form-select-tp mb-2">
+        <option value="">Select target event…</option>
+        {% for mc in merge_candidates %}
+          <option value="{{ mc.id }}">#{{ mc.id }} — {{ mc.title[:65] }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-sm btn-outline-warning w-100" onclick="mergeEventSubmit({{ event.id }})">Merge Into Target</button>
+    </div>
+
+    <!-- Research Paper Metadata (V2) -->
+    {% if paper %}
+    <div class="tp-card">
+      <div class="tp-card-header">
+        <h6 class="tp-card-title">Research Paper Metrics</h6>
+        <span class="tp-badge tp-badge-cat">Impact {{ "%.1f"|format(paper.impact_score) }}</span>
+      </div>
+      <div class="small mb-2">
+        {% if paper.arxiv_id %}<span class="tp-tag-chip text-info me-1">arXiv: {{ paper.arxiv_id }}</span>{% endif %}
+        {% if paper.doi %}<span class="tp-tag-chip me-1">DOI: {{ paper.doi }}</span>{% endif %}
+        <span class="tp-tag-chip me-1">Citations: <strong>{{ paper.citation_count }}</strong></span>
+        <span class="tp-tag-chip">Velocity: {{ "%.1f"|format(paper.citation_velocity) }}/mo</span>
+      </div>
+      {% if paper.concepts %}
+        <div class="small mb-2"><span class="text-secondary">Concepts to learn:</span>
+          {% for c in paper.concepts %}<span class="tp-tag-chip ms-1">{{ c }}</span>{% endfor %}
+        </div>
+      {% endif %}
+      {% if paper.github_url %}
+        <div class="small mb-2">Code: <a href="{{ paper.github_url }}" target="_blank" rel="noopener">{{ paper.github_url }}</a></div>
+      {% endif %}
+      <button class="btn btn-sm btn-outline-info w-100" onclick="enrichPaper({{ paper.id }}, this)">Refresh Citation Metadata</button>
+    </div>
+    {% endif %}
+
+    <!-- Knowledge Graph Entities (V2) -->
+    {% if entities %}
+    <div class="tp-card">
+      <div class="tp-card-header">
+        <h6 class="tp-card-title">Extracted Entities</h6>
+        <a href="{{ url_for('dashboard.graph_page') }}" class="small">Graph ›</a>
+      </div>
+      <div class="d-flex flex-wrap gap-1">
+        {% for ent in entities %}
+          <span class="tp-tag-chip" title="{{ ent.entity_type }} · {{ ent.mention_count }} event(s)">
+            {{ ent.name }} <span style="color: var(--tp-text-dim);">({{ ent.entity_type[:4] }})</span>
+          </span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Connected Developments & Cross-Domain Bridges (V2) -->
+    {% if connections %}
+    <div class="tp-card">
+      <div class="tp-card-header">
+        <h6 class="tp-card-title">Connected &amp; Cross-Domain Bridges</h6>
+        <span class="small text-secondary">{{ connections|length }}</span>
+      </div>
+      {% for c in connections[:6] %}
+        <div class="small mb-2 pb-2 border-bottom border-secondary-subtle">
+          <div class="d-flex flex-wrap gap-1 align-items-center mb-1">
+            {% if c.is_cross_domain %}
+              <span class="tp-badge tp-badge-important">Cross-Domain</span>
+            {% else %}
+              <span class="tp-badge tp-badge-moderate">{{ c.relation_type.replace('_', ' ') }}</span>
+            {% endif %}
+            <span class="ms-auto" style="color: var(--tp-text-dim);">{{ "%.2f"|format(c.strength) }}</span>
+          </div>
+          <a href="{{ url_for('events.event_detail', event_id=c.other_event.id) }}" class="fw-semibold text-light">{{ c.other_event.title }}</a>
+          <div class="mt-1" style="font-size: 0.74rem; color: var(--tp-text-muted);">{{ c.explanation }}</div>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Related Developments -->
+    <div class="tp-card">
+      <div class="tp-card-header"><h6 class="tp-card-title">Related Developments</h6></div>
+      {% for rel in related_events %}
+        <div class="small mb-2 pb-2 border-bottom border-secondary-subtle">
+          <a href="{{ url_for('events.event_detail', event_id=rel.id) }}" class="fw-semibold text-light">{{ rel.title }}</a>
+          <div style="color: var(--tp-text-dim);">{{ rel.primary_category|cat_label }} · {{ "%.0f"|format(rel.latest_score) }} pts</div>
+        </div>
+      {% else %}
+        <div class="small text-secondary">No closely related developments found yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,527 @@
+"""JSON REST API and official WhatsApp Cloud API webhook endpoints."""
+
+from __future__ import annotations
+
+from flask import Blueprint, Response, current_app, jsonify, request
+
+from app.extensions import db, utcnow
+from app.intelligence.summarizer import build_llm_provider, generate_and_store_summary
+from app.intelligence.trend_detector import (
+    build_weekly_report,
+    detect_trending_topics,
+    get_daily_volume_series,
+    get_domain_distribution,
+)
+from app.models import Alert, Article, Event, Source
+from app.notifications.notification_manager import (
+    NotificationManager,
+    process_whatsapp_webhook,
+)
+from app.notifications.whatsapp import verify_webhook_challenge, verify_webhook_signature
+from app.services.alert_service import (
+    acknowledge_alert,
+    dismiss_alert,
+    format_critical_alert_message,
+)
+from app.services.digest_service import build_daily_digest, format_daily_digest_text
+from app.services.event_service import (
+    get_default_user,
+    is_event_saved,
+    merge_events,
+    query_events,
+    split_article_to_new_event,
+    toggle_save_event,
+)
+from app.services.news_service import run_ingestion_pipeline, score_and_persist_event
+
+api_bp = Blueprint("api", __name__)
+
+
+@api_bp.route("/health")
+def health():
+    try:
+        sources_count = Source.query.count()
+        events_count = Event.query.count()
+        articles_count = Article.query.count()
+        db_ok = True
+    except Exception as exc:
+        return jsonify({"status": "error", "error": str(exc)}), 500
+    return jsonify(
+        {
+            "status": "ok",
+            "database": db_ok,
+            "sources": sources_count,
+            "articles": articles_count,
+            "events": events_count,
+            "ai_enabled": current_app.config.get("AI_ENABLED", False),
+            "whatsapp_enabled": current_app.config.get("WHATSAPP_ENABLED", False),
+            "whatsapp_test_mode": current_app.config.get("WHATSAPP_TEST_MODE", True),
+            "timestamp": utcnow().isoformat(),
+        }
+    )
+
+
+@api_bp.route("/events")
+def list_events():
+    category = request.args.get("category")
+    priority = request.args.get("priority")
+    tag = request.args.get("tag")
+    search = request.args.get("q")
+    hours = request.args.get("hours", type=int)
+    limit = min(request.args.get("limit", type=int) or 50, 200)
+    events = query_events(
+        category=category,
+        priority=priority,
+        tag=tag,
+        search=search,
+        hours=hours,
+        limit=limit,
+    )
+    return jsonify({"count": len(events), "events": [e.to_dict() for e in events]})
+
+
+@api_bp.route("/events/<int:event_id>")
+def get_event(event_id: int):
+    event = db.session.get(Event, event_id)
+    if not event:
+        return jsonify({"error": "Event not found"}), 404
+    user = get_default_user()
+    data = event.to_dict(include_details=True)
+    data["is_saved"] = is_event_saved(user.id if user else None, event.id)
+    return jsonify(data)
+
+
+@api_bp.route("/events/<int:event_id>/save", methods=["POST"])
+def save_event(event_id: int):
+    event = db.session.get(Event, event_id)
+    if not event:
+        return jsonify({"error": "Event not found"}), 404
+    user = get_default_user()
+    if not user:
+        return jsonify({"error": "No user configured"}), 400
+    body = request.get_json(silent=True) or {}
+    saved = toggle_save_event(user.id, event.id, notes=body.get("notes", ""))
+    return jsonify({"event_id": event.id, "saved": saved})
+
+
+@api_bp.route("/events/<int:event_id>/merge", methods=["POST"])
+def merge_event_route(event_id: int):
+    body = request.get_json(silent=True) or {}
+    target_id = body.get("target_event_id")
+    if not target_id:
+        return jsonify({"error": "target_event_id is required"}), 400
+    try:
+        merged = merge_events(event_id, int(target_id))
+        score_and_persist_event(merged)
+        return jsonify({"status": "merged", "target_event": merged.to_dict()})
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@api_bp.route("/events/<int:event_id>/split", methods=["POST"])
+def split_event_route(event_id: int):
+    body = request.get_json(silent=True) or {}
+    article_id = body.get("article_id")
+    if not article_id:
+        return jsonify({"error": "article_id is required"}), 400
+    try:
+        new_ev = split_article_to_new_event(event_id, int(article_id))
+        score_and_persist_event(new_ev)
+        parent = db.session.get(Event, event_id)
+        if parent:
+            score_and_persist_event(parent)
+        return jsonify({"status": "split", "new_event": new_ev.to_dict()})
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@api_bp.route("/events/<int:event_id>/summarize", methods=["POST"])
+def summarize_event_route(event_id: int):
+    event = db.session.get(Event, event_id)
+    if not event:
+        return jsonify({"error": "Event not found"}), 404
+    provider = build_llm_provider(current_app.config)
+    if not provider:
+        return (
+            jsonify(
+                {
+                    "error": "AI summarization is disabled or missing API key. Configure AI_ENABLED=true and AI_API_KEY in .env."
+                }
+            ),
+            400,
+        )
+    summary = generate_and_store_summary(event, provider)
+    if not summary:
+        return jsonify({"error": "Summary generation failed after retry; event left unchanged."}), 502
+    return jsonify({"summary": summary.to_dict()})
+
+
+@api_bp.route("/articles")
+def list_articles():
+    limit = min(request.args.get("limit", type=int) or 50, 200)
+    search = (request.args.get("q") or "").strip()
+    q = Article.query
+    if search:
+        q = q.filter(Article.title.ilike(f"%{search}%"))
+    articles = q.order_by(Article.published_at.desc()).limit(limit).all()
+    return jsonify({"count": len(articles), "articles": [a.to_dict() for a in articles]})
+
+
+@api_bp.route("/alerts")
+def list_alerts():
+    status = request.args.get("status")
+    q = Alert.query
+    if status:
+        q = q.filter_by(status=status)
+    alerts = q.order_by(Alert.created_at.desc()).limit(50).all()
+    return jsonify({"count": len(alerts), "alerts": [a.to_dict() for a in alerts]})
+
+
+@api_bp.route("/alerts/<int:alert_id>/acknowledge", methods=["POST"])
+def ack_alert(alert_id: int):
+    alert = acknowledge_alert(alert_id)
+    if not alert:
+        return jsonify({"error": "Alert not found"}), 404
+    return jsonify({"alert": alert.to_dict()})
+
+
+@api_bp.route("/alerts/<int:alert_id>/dismiss", methods=["POST"])
+def dismiss_alert_route(alert_id: int):
+    alert = dismiss_alert(alert_id)
+    if not alert:
+        return jsonify({"error": "Alert not found"}), 404
+    return jsonify({"alert": alert.to_dict()})
+
+
+@api_bp.route("/trends")
+def trends_api():
+    return jsonify(
+        {
+            "trending_topics": detect_trending_topics(recent_hours=72, baseline_days=14, limit=12),
+            "volume_series": get_daily_volume_series(days=7),
+            "domain_distribution": get_domain_distribution(),
+            "weekly_report": build_weekly_report(),
+        }
+    )
+
+
+@api_bp.route("/sources", methods=["GET", "POST"])
+def sources_api():
+    if request.method == "POST":
+        body = request.get_json(silent=True) or {}
+        name = (body.get("name") or "").strip()
+        feed_url = (body.get("feed_url") or "").strip()
+        if not name or not feed_url:
+            return jsonify({"error": "name and feed_url are required"}), 400
+        if Source.query.filter_by(name=name).first():
+            return jsonify({"error": "Source with this name already exists"}), 409
+        src = Source(
+            name=name,
+            url=(body.get("url") or feed_url).strip(),
+            feed_url=feed_url,
+            adapter_type=(body.get("adapter_type") or "rss").lower(),
+            api_format=body.get("api_format"),
+            domain=(body.get("domain") or "").strip(),
+            category=(body.get("category") or "INDUSTRY").upper(),
+            collection_frequency_minutes=int(body.get("collection_frequency_minutes") or 30),
+            reliability_score=float(body.get("reliability_score") or 80.0),
+            enabled=bool(body.get("enabled", True)),
+        )
+        db.session.add(src)
+        db.session.commit()
+        return jsonify({"source": src.to_dict()}), 201
+
+    sources = Source.query.order_by(Source.category.asc(), Source.name.asc()).all()
+    return jsonify({"count": len(sources), "sources": [s.to_dict() for s in sources]})
+
+
+@api_bp.route("/sources/<int:source_id>/toggle", methods=["POST"])
+def toggle_source(source_id: int):
+    src = db.session.get(Source, source_id)
+    if not src:
+        return jsonify({"error": "Source not found"}), 404
+    src.enabled = not src.enabled
+    db.session.commit()
+    return jsonify({"source": src.to_dict()})
+
+
+@api_bp.route("/collect", methods=["POST"])
+def trigger_collect():
+    body = request.get_json(silent=True) or {}
+    source_id = body.get("source_id")
+    category = body.get("category")
+    stats = run_ingestion_pipeline(
+        source_ids=[int(source_id)] if source_id else None,
+        category=category,
+        generate_summaries=False,
+    )
+    return jsonify(stats)
+
+
+@api_bp.route("/digest/preview")
+def digest_preview():
+    digest = build_daily_digest(
+        tz_name=current_app.config.get("TIMEZONE", "Asia/Kolkata"),
+        dashboard_base_url=current_app.config.get("DASHBOARD_BASE_URL", "http://127.0.0.1:5000"),
+    )
+    return jsonify(
+        {
+            "date": digest["date"],
+            "category_counts": digest["category_counts"],
+            "text": format_daily_digest_text(digest),
+            "item_count": len(digest["top_developments"]),
+        }
+    )
+
+
+@api_bp.route("/notifications/test", methods=["POST"])
+def send_test_notification():
+    user = get_default_user()
+    if not user:
+        return jsonify({"error": "No user configured"}), 400
+    body = request.get_json(silent=True) or {}
+    kind = body.get("kind", "digest")
+
+    if kind == "alert":
+        top_ev = (
+            Event.query.filter_by(status="active")
+            .order_by(Event.latest_score.desc())
+            .first()
+        )
+        if top_ev:
+            msg = format_critical_alert_message(
+                top_ev,
+                dashboard_base_url=current_app.config.get(
+                    "DASHBOARD_BASE_URL", "http://127.0.0.1:5000"
+                ),
+            )
+        else:
+            msg = "TECHPULSE | TEST ALERT\nEverything is wired correctly."
+    else:
+        digest = build_daily_digest(
+            tz_name=current_app.config.get("TIMEZONE", "Asia/Kolkata"),
+            dashboard_base_url=current_app.config.get(
+                "DASHBOARD_BASE_URL", "http://127.0.0.1:5000"
+            ),
+        )
+        msg = format_daily_digest_text(digest)
+
+    mgr = NotificationManager.from_app_config(current_app.config)
+    idem = f"test:{kind}:{user.id}:{utcnow().strftime('%Y%m%d%H%M%S%f')}"
+    notif, _ = mgr.queue_notification(
+        user_id=user.id,
+        notification_type="test_message",
+        payload=msg,
+        idempotency_key=idem,
+    )
+    result = mgr.dispatch_notification(notif)
+    return jsonify(
+        {
+            "notification_id": notif.id,
+            "status": result.status,
+            "success": result.success,
+            "error": result.error,
+            "preview": msg[:800],
+        }
+    )
+
+
+@api_bp.route("/webhooks/whatsapp", methods=["GET", "POST"])
+def whatsapp_webhook():
+    if request.method == "GET":
+        ok, resp = verify_webhook_challenge(
+            mode=request.args.get("hub.mode"),
+            token=request.args.get("hub.verify_token"),
+            challenge=request.args.get("hub.challenge"),
+            expected_token=current_app.config.get("WHATSAPP_WEBHOOK_VERIFY_TOKEN", ""),
+        )
+        if ok:
+            return Response(resp, status=200, mimetype="text/plain")
+        return jsonify({"error": resp}), 403
+
+    app_secret = current_app.config.get("META_APP_SECRET", "")
+    raw_body = request.get_data()
+    if app_secret:
+        sig = request.headers.get("X-Hub-Signature-256")
+        if not verify_webhook_signature(raw_body, sig, app_secret):
+            return jsonify({"error": "Invalid webhook signature"}), 403
+
+    payload = request.get_json(silent=True) or {}
+    updated = process_whatsapp_webhook(payload)
+    return jsonify({"status": "ok", "updated": updated})
+
+
+# --- V2 Connected Intelligence API Endpoints ---
+
+
+@api_bp.route("/graph")
+def graph_api():
+    from app.intelligence.knowledge_graph import export_graph_payload
+
+    domain = request.args.get("domain")
+    cross_only = request.args.get("cross_only") in {"1", "true", "yes"}
+    limit = min(request.args.get("limit", type=int) or 60, 120)
+    return jsonify(
+        export_graph_payload(
+            domain=None if (not domain or domain.upper() == "ALL") else domain,
+            cross_domain_only=cross_only,
+            limit=limit,
+        )
+    )
+
+
+@api_bp.route("/signals")
+def signals_api():
+    from app.models import AnomalySignal
+
+    signal_type = request.args.get("type")
+    status = request.args.get("status", "active")
+    q = AnomalySignal.query
+    if status and status != "all":
+        q = q.filter_by(status=status)
+    if signal_type:
+        q = q.filter_by(signal_type=signal_type)
+    items = q.order_by(AnomalySignal.z_score.desc(), AnomalySignal.detected_at.desc()).limit(80).all()
+    return jsonify({"count": len(items), "signals": [s.to_dict() for s in items]})
+
+
+@api_bp.route("/signals/detect", methods=["POST"])
+def signals_detect_api():
+    from app.intelligence.anomaly_detector import detect_all_anomalies
+    from app.intelligence.knowledge_graph import rebuild_knowledge_graph
+
+    kg = rebuild_knowledge_graph(
+        use_lsa=(current_app.config.get("SEMANTIC_BACKEND", "tfidf") == "lsa")
+    )
+    anomalies = detect_all_anomalies()
+    return jsonify({"knowledge_graph": kg, "anomaly_signals": anomalies})
+
+
+@api_bp.route("/signals/<int:signal_id>/acknowledge", methods=["POST"])
+def signal_ack_api(signal_id: int):
+    from app.intelligence.anomaly_detector import acknowledge_signal
+
+    sig = acknowledge_signal(signal_id)
+    if not sig:
+        return jsonify({"error": "Signal not found"}), 404
+    return jsonify({"signal": sig.to_dict()})
+
+
+@api_bp.route("/signals/<int:signal_id>/dismiss", methods=["POST"])
+def signal_dismiss_api(signal_id: int):
+    from app.intelligence.anomaly_detector import dismiss_signal
+
+    sig = dismiss_signal(signal_id)
+    if not sig:
+        return jsonify({"error": "Signal not found"}), 404
+    return jsonify({"signal": sig.to_dict()})
+
+
+@api_bp.route("/papers")
+def papers_api():
+    from app.models import ResearchPaper
+
+    papers = (
+        ResearchPaper.query.order_by(
+            ResearchPaper.impact_score.desc(), ResearchPaper.citation_count.desc()
+        )
+        .limit(60)
+        .all()
+    )
+    return jsonify({"count": len(papers), "papers": [p.to_dict() for p in papers]})
+
+
+@api_bp.route("/papers/<int:paper_id>/enrich", methods=["POST"])
+def paper_enrich_api(paper_id: int):
+    from app.intelligence.citation_analyzer import (
+        build_citation_provider,
+        enrich_paper_citations,
+    )
+    from app.models import ResearchPaper
+
+    paper = db.session.get(ResearchPaper, paper_id)
+    if not paper:
+        return jsonify({"error": "ResearchPaper not found"}), 404
+
+    provider = build_citation_provider(current_app.config)
+    if not provider:
+        return (
+            jsonify(
+                {
+                    "error": "Citation enrichment is disabled. Set CITATION_ENRICHMENT_ENABLED=true in .env."
+                }
+            ),
+            400,
+        )
+    ok, msg = enrich_paper_citations(paper, provider)
+    return jsonify({"success": ok, "message": msg, "paper": paper.to_dict()}), (200 if ok else 502)
+
+
+@api_bp.route("/study-queue")
+def study_queue_api():
+    from app.intelligence.personalization import build_study_queue
+
+    user = get_default_user()
+    limit = min(request.args.get("limit", type=int) or 15, 50)
+    queue = build_study_queue(user.id if user else None, limit=limit)
+    return jsonify(
+        {
+            "count": len(queue),
+            "items": [
+                {
+                    "event_id": item["event"].id,
+                    "title": item["event"].title,
+                    "category": item["event"].primary_category,
+                    "priority": item["event"].priority,
+                    "study_score": item["study_score"],
+                    "is_paper": item["is_paper"],
+                    "concepts": item["concepts"],
+                    "paper": item["paper"].to_dict() if item["paper"] else None,
+                }
+                for item in queue
+            ],
+        }
+    )
+
+
+@api_bp.route("/events/<int:event_id>/feedback", methods=["POST"])
+def event_feedback_api(event_id: int):
+    from app.intelligence.personalization import record_user_feedback
+
+    user = get_default_user()
+    if not user:
+        return jsonify({"error": "No user configured"}), 400
+    body = request.get_json(silent=True) or {}
+    action = body.get("action", "")
+    try:
+        result = record_user_feedback(user.id, event_id, action)
+        return jsonify(result)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@api_bp.route("/events/<int:event_id>/connections")
+def event_connections_api(event_id: int):
+    from app.intelligence.knowledge_graph import get_event_connections
+
+    event = db.session.get(Event, event_id)
+    if not event:
+        return jsonify({"error": "Event not found"}), 404
+    kg = get_event_connections(event_id)
+    return jsonify(
+        {
+            "event_id": event_id,
+            "entities": [e.to_dict() for e in kg["entities"]],
+            "connections": [
+                {
+                    "relation_id": c["relation_id"],
+                    "relation_type": c["relation_type"],
+                    "strength": c["strength"],
+                    "is_cross_domain": c["is_cross_domain"],
+                    "explanation": c["explanation"],
+                    "event": c["other_event_dict"],
+                }
+                for c in kg["connections"]
+            ],
+        }
+    )

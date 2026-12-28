@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block title %}Intelligence Graph — TechPulse{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0">Intelligence Graph &amp; Cross-Domain Discovery</h4>
+    <div class="small" style="color: var(--tp-text-muted);">Entity links, LSA semantic similarity, and cross-domain bridges across technology events</div>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-sm btn-outline-info" onclick="runAnomalyDetection(this)">Rebuild Graph</button>
+  </div>
+</div>
+
+<!-- Graph KPIs -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Graph Nodes</div><div class="tp-kpi-value text-light">{{ graph_payload.stats.node_count }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Connections</div><div class="tp-kpi-value" style="color: #8ab7ff;">{{ graph_payload.stats.edge_count }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Cross-Domain Bridges</div><div class="tp-kpi-value" style="color: var(--tp-important);">{{ graph_payload.stats.bridge_count }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Tracked Entities</div><div class="tp-kpi-value" style="color: var(--tp-success);">{{ graph_payload.stats.entity_count }}</div></div>
+  </div>
+</div>
+
+<!-- Filters -->
+<form method="get" class="tp-card mb-3 d-flex flex-wrap gap-2 align-items-center">
+  <select name="domain" class="form-select form-select-sm form-select-tp w-auto">
+    <option value="ALL" {{ 'selected' if selected_domain == 'ALL' }}>All Domains</option>
+    {% for c in ['AI', 'CYBERSECURITY', 'QUANTUM', 'COMPUTER_SCIENCE', 'EMERGING_TECH', 'INDUSTRY'] %}
+      <option value="{{ c }}" {{ 'selected' if selected_domain == c }}>{{ c|cat_label }}</option>
+    {% endfor %}
+  </select>
+  <div class="form-check form-switch ms-2">
+    <input class="form-check-input" type="checkbox" name="cross_only" value="1" id="crossOnlySwitch" {{ 'checked' if cross_only }}>
+    <label class="form-check-label small" for="crossOnlySwitch">Cross-Domain Bridges Only</label>
+  </div>
+  <button type="submit" class="btn btn-sm btn-primary ms-auto">Apply</button>
+</form>
+
+<div class="row g-3">
+  <!-- Interactive Canvas Graph -->
+  <div class="col-lg-8">
+    <div class="tp-card p-2">
+      <div class="d-flex justify-content-between align-items-center px-2 pb-2 small" style="color: var(--tp-text-dim);">
+        <span>Drag nodes to rearrange · Click any node to open Quick Assessment</span>
+        <div class="d-flex gap-2">
+          <span><span style="color:#4f8cff;">●</span> AI</span>
+          <span><span style="color:#ff4d6a;">●</span> Cyber</span>
+          <span><span style="color:#a78bfa;">●</span> Quantum</span>
+          <span><span style="color:#2dd4bf;">●</span> CS</span>
+          <span><span style="color:#f5a623;">●</span> Emerging</span>
+        </div>
+      </div>
+      <canvas id="kgCanvas" width="900" height="480" style="width:100%; height:480px; background:#090e19; border-radius:8px; cursor:grab;"></canvas>
+      <div id="kgHoverInfo" class="small px-2 pt-2 text-secondary" style="min-height: 24px;">Hover or click a node to inspect connections.</div>
+    </div>
+
+    <!-- Cross-Domain Discoveries -->
+    <div class="tp-card mt-3">
+      <div class="tp-card-header">
+        <h6 class="tp-card-title">Cross-Domain Discoveries</h6>
+        <span class="small text-secondary">{{ graph_payload.cross_domain_bridges|length }}</span>
+      </div>
+      <div class="row g-2">
+        {% for b in graph_payload.cross_domain_bridges %}
+          <div class="col-md-6">
+            <div class="p-2 rounded border border-secondary-subtle h-100 small">
+              <div class="d-flex gap-1 align-items-center mb-1">
+                <span class="tp-badge tp-badge-cat">{{ b.source_category|cat_label }}</span>
+                <span class="text-warning">↔</span>
+                <span class="tp-badge tp-badge-cat">{{ b.target_category|cat_label }}</span>
+                <span class="ms-auto text-secondary">{{ "%.2f"|format(b.strength) }}</span>
+              </div>
+              <div class="mb-1">
+                <a href="{{ url_for('events.event_detail', event_id=b.source_event_id) }}" class="text-light fw-semibold">{{ b.source_title[:58] }}</a>
+                <div style="color: var(--tp-text-dim);">↕</div>
+                <a href="{{ url_for('events.event_detail', event_id=b.target_event_id) }}" class="text-light fw-semibold">{{ b.target_title[:58] }}</a>
+              </div>
+              <div style="color: var(--tp-text-muted); font-size: 0.74rem;">{{ b.explanation }}</div>
+            </div>
+          </div>
+        {% else %}
+          <div class="col-12 small text-secondary">No cross-domain bridges detected yet. Click <strong>Rebuild Graph</strong> to run discovery.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Hub Entities -->
+  <div class="col-lg-4">
+    <div class="tp-card h-100">
+      <div class="tp-card-header">
+        <h6 class="tp-card-title">Hub Entities</h6>
+        <span class="small text-secondary">Top {{ graph_payload.hub_entities|length }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-dark-tp mb-0 small">
+          <thead><tr><th>Entity</th><th>Type</th><th class="text-end">Events</th></tr></thead>
+          <tbody>
+            {% for ent in graph_payload.hub_entities %}
+            <tr>
+              <td class="fw-semibold">{{ ent.name }}</td>
+              <td class="text-secondary">{{ ent.entity_type }}</td>
+              <td class="text-end"><span class="tp-badge tp-badge-moderate">{{ ent.mention_count }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-secondary py-3 text-center">No entities extracted yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const graphData = {{ graph_payload|tojson }};
+(function initGraph() {
+  const canvas = document.getElementById("kgCanvas");
+  if (!canvas || !graphData.nodes.length) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const colors = {
+    AI: "#4f8cff", CYBERSECURITY: "#ff4d6a", QUANTUM: "#a78bfa",
+    COMPUTER_SCIENCE: "#2dd4bf", EMERGING_TECH: "#f5a623", INDUSTRY: "#94a3b8"
+  };
+
+  const nodes = graphData.nodes.map((n, i) => {
+    const angle = (i / Math.max(1, graphData.nodes.length)) * Math.PI * 2;
+    const rad = Math.min(W, H) * 0.32;
+    return { ...n, x: W / 2 + Math.cos(angle) * rad, y: H / 2 + Math.sin(angle) * rad, vx: 0, vy: 0, r: 9 + Math.min(10, n.degree * 2.2) };
+  });
+  const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+  const edges = graphData.edges.filter(e => byId[e.source] && byId[e.target]);
+
+  let dragging = null, hover = null, moved = false;
+
+  function step() {
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        let d2 = dx * dx + dy * dy + 1;
+        let f = 2200 / d2;
+        let fx = dx * f / Math.sqrt(d2), fy = dy * f / Math.sqrt(d2);
+        a.vx -= fx; a.vy -= fy; b.vx += fx; b.vy += fy;
+      }
+    }
+    for (const e of edges) {
+      const a = byId[e.source], b = byId[e.target];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      const target = e.is_cross_domain ? 150 : 110;
+      const force = (dist - target) * 0.015 * Math.max(0.4, e.strength);
+      const fx = (dx / dist) * force, fy = (dy / dist) * force;
+      a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy;
+    }
+    for (const n of nodes) {
+      if (n === dragging) continue;
+      n.vx += (W / 2 - n.x) * 0.004;
+      n.vy += (H / 2 - n.y) * 0.004;
+      n.vx *= 0.82; n.vy *= 0.82;
+      n.x = Math.max(28, Math.min(W - 28, n.x + n.vx));
+      n.y = Math.max(28, Math.min(H - 28, n.y + n.vy));
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (const e of edges) {
+      const a = byId[e.source], b = byId[e.target];
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = e.is_cross_domain ? "rgba(245,166,35,0.65)" : "rgba(139,154,184,0.32)";
+      ctx.lineWidth = e.is_cross_domain ? 2.2 : 1.1;
+      if (e.is_cross_domain) ctx.setLineDash([5, 4]); else ctx.setLineDash([]);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    for (const n of nodes) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = colors[n.category] || "#64748b";
+      ctx.globalAlpha = hover && hover !== n ? 0.55 : 0.92;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = hover === n ? "#fff" : "#0b0f1a";
+      ctx.lineWidth = hover === n ? 2.5 : 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#dce6f7";
+      ctx.font = "11px Inter, Segoe UI, sans-serif";
+      ctx.fillText(n.short_title.slice(0, 22), n.x + n.r + 5, n.y + 4);
+    }
+  }
+
+  let ticks = 0;
+  function loop() {
+    if (ticks < 160 || dragging) { step(); ticks++; }
+    draw();
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  function getPos(ev) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: (ev.clientX - rect.left) * (W / rect.width), y: (ev.clientY - rect.top) * (H / rect.height) };
+  }
+  function hit(pos) {
+    return nodes.find(n => Math.hypot(n.x - pos.x, n.y - pos.y) <= n.r + 4);
+  }
+  const info = document.getElementById("kgHoverInfo");
+  canvas.addEventListener("mousedown", (ev) => {
+    const pos = getPos(ev); const n = hit(pos);
+    if (n) { dragging = n; moved = false; canvas.style.cursor = "grabbing"; }
+  });
+  canvas.addEventListener("mousemove", (ev) => {
+    const pos = getPos(ev);
+    if (dragging) { dragging.x = pos.x; dragging.y = pos.y; moved = true; return; }
+    hover = hit(pos);
+    if (hover) {
+      info.innerHTML = `<strong>#${hover.id}</strong> ${escapeHtml(hover.title)} · <span class="text-info">${hover.category}</span> · Score ${hover.score} · ${hover.degree} link(s)`;
+      canvas.style.cursor = "pointer";
+    } else {
+      info.textContent = "Hover or click a node to inspect connections.";
+      canvas.style.cursor = "grab";
+    }
+  });
+  window.addEventListener("mouseup", () => {
+    if (dragging && !moved) openEventDrawer(dragging.id);
+    dragging = null; canvas.style.cursor = "grab";
+  });
+})();
+</script>
+{% endblock %}

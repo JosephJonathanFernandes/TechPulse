@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Sources — TechPulse{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0">Source Registry &amp; Health</h4>
+    <div class="small" style="color: var(--tp-text-muted);">Manage RSS feeds and official APIs without modifying application code ({{ sources|length }} total)</div>
+  </div>
+</div>
+
+<!-- Add New Source Form -->
+<div class="tp-card mb-3">
+  <div class="tp-card-header"><h6 class="tp-card-title">Add New Source</h6></div>
+  <form method="post" class="row g-2">
+    <div class="col-md-3">
+      <input type="text" name="name" class="form-control form-control-sm form-control-tp" placeholder="Source Name" required>
+    </div>
+    <div class="col-md-4">
+      <input type="url" name="feed_url" class="form-control form-control-sm form-control-tp" placeholder="RSS Feed or API Endpoint URL" required>
+    </div>
+    <div class="col-md-2">
+      <select name="category" class="form-select form-select-sm form-select-tp">
+        {% for c in ['AI', 'CYBERSECURITY', 'QUANTUM', 'COMPUTER_SCIENCE', 'EMERGING_TECH', 'INDUSTRY'] %}
+          <option value="{{ c }}">{{ c|cat_label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-1">
+      <select name="adapter_type" class="form-select form-select-sm form-select-tp">
+        <option value="rss">RSS</option>
+        <option value="api">API</option>
+      </select>
+    </div>
+    <div class="col-md-1">
+      <input type="number" name="reliability_score" value="82" min="0" max="100" class="form-control form-control-sm form-control-tp" title="Reliability (0-100)">
+    </div>
+    <div class="col-md-1">
+      <button type="submit" class="btn btn-sm btn-primary w-100">Add</button>
+    </div>
+    <div class="col-md-3">
+      <input type="url" name="url" class="form-control form-control-sm form-control-tp" placeholder="Homepage URL (optional)">
+    </div>
+    <div class="col-md-3">
+      <input type="text" name="domain" class="form-control form-control-sm form-control-tp" placeholder="Domain (e.g. example.com)">
+    </div>
+    <div class="col-md-2">
+      <input type="text" name="api_format" class="form-control form-control-sm form-control-tp" placeholder="API fmt (cisa_kev/nvd_v2)">
+    </div>
+    <div class="col-md-2">
+      <input type="number" name="collection_frequency_minutes" value="30" min="5" class="form-control form-control-sm form-control-tp" placeholder="Freq (min)">
+    </div>
+  </form>
+</div>
+
+<!-- Source Table -->
+<div class="tp-card p-0 overflow-hidden mb-3">
+  <div class="table-responsive">
+    <table class="table table-dark-tp table-hover mb-0 align-middle">
+      <thead>
+        <tr>
+          <th class="ps-3">Source</th>
+          <th>Domain</th>
+          <th>Type</th>
+          <th>Rel.</th>
+          <th>Freq</th>
+          <th>Last Fetch</th>
+          <th>Status</th>
+          <th class="pe-3 text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sources %}
+        <tr>
+          <td class="ps-3">
+            <div class="fw-semibold">
+              <span class="tp-health-dot {{ 'err' if s.last_error else 'ok' }}"></span>
+              <a href="{{ s.url }}" target="_blank" rel="noopener" class="text-light">{{ s.name }}</a>
+            </div>
+            <div class="small text-truncate" style="max-width: 280px; color: var(--tp-text-dim);">{{ s.feed_url }}</div>
+            {% if s.last_error %}
+              <div class="small text-danger">{{ s.last_error[:90] }}</div>
+            {% endif %}
+          </td>
+          <td><span class="tp-badge tp-badge-cat">{{ s.category|cat_label }}</span></td>
+          <td class="small text-uppercase">{{ s.adapter_type }}{% if s.api_format %} · {{ s.api_format }}{% endif %}</td>
+          <td class="fw-semibold">{{ "%.0f"|format(s.reliability_score) }}</td>
+          <td class="small text-secondary">{{ s.collection_frequency_minutes }}m</td>
+          <td class="small text-secondary">{{ s.last_fetched_at|timeago if s.last_fetched_at else 'Never' }}</td>
+          <td>
+            <button class="btn btn-sm {{ 'btn-outline-success' if s.enabled else 'btn-outline-secondary' }}" onclick="toggleSourceEnabled({{ s.id }}, this)">
+              {{ 'Enabled' if s.enabled else 'Disabled' }}
+            </button>
+          </td>
+          <td class="pe-3 text-end">
+            <button class="btn btn-sm btn-outline-info" onclick="runSourceNow({{ s.id }}, this)">Run</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Recent Collection Runs -->
+<div class="tp-card p-0 overflow-hidden">
+  <div class="tp-card-header px-3 pt-3 pb-2 mb-0"><h6 class="tp-card-title">Recent Collection Runs</h6></div>
+  <div class="table-responsive">
+    <table class="table table-dark-tp mb-0 small">
+      <thead>
+        <tr><th class="ps-3">Source</th><th>Started</th><th>Status</th><th>Found</th><th>New</th><th class="pe-3">Error</th></tr>
+      </thead>
+      <tbody>
+        {% for run in recent_runs %}
+        <tr>
+          <td class="ps-3">{{ run.source.name }}</td>
+          <td class="text-secondary">{{ run.started_at|local_dt('%d %b %H:%M') }}</td>
+          <td><span class="tp-badge {{ 'tp-badge-confirmed' if run.status == 'success' else 'tp-badge-critical' }}">{{ run.status }}</span></td>
+          <td>{{ run.articles_found }}</td>
+          <td class="fw-semibold">{{ run.articles_new }}</td>
+          <td class="pe-3 text-danger">{{ run.error[:80] if run.error else '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-secondary py-3">No collection runs recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

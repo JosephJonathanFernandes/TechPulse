@@ -1,0 +1,289 @@
+"""Overview, category domain pages, research, trends, and saved dashboard routes."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+from flask import Blueprint, current_app, render_template, request
+
+from app.extensions import utcnow
+from app.intelligence.trend_detector import (
+    build_weekly_report,
+    detect_trending_topics,
+    get_daily_volume_series,
+    get_domain_distribution,
+)
+from app.models import Alert, Article, Event, Source, Tag
+from app.services.digest_service import build_daily_digest, format_daily_digest_text
+from app.services.event_service import (
+    get_default_user,
+    get_saved_event_ids,
+    query_events,
+)
+
+dashboard_bp = Blueprint("dashboard", __name__)
+
+
+@dashboard_bp.route("/")
+def overview():
+    user = get_default_user()
+    saved_ids = get_saved_event_ids(user.id if user else None)
+
+    search = request.args.get("q", "").strip()
+    priority_filter = request.args.get("priority", "").strip()
+    range_hours = request.args.get("hours", type=int)
+
+    now = utcnow()
+    cutoff_24h = now - timedelta(hours=24)
+
+    kpi = {
+        "total_articles": Article.query.count(),
+        "total_events": Event.query.filter_by(status="active").count(),
+        "critical_events": Event.query.filter_by(status="active", priority="critical").count(),
+        "new_24h": Article.query.filter(Article.published_at >= cutoff_24h).count(),
+        "active_sources": Source.query.filter_by(enabled=True).count(),
+        "healthy_sources": Source.query.filter(
+            Source.enabled.is_(True), Source.last_error.is_(None)
+        ).count(),
+    }
+
+    pending_alerts = (
+        Alert.query.filter_by(status="pending")
+        .order_by(Alert.created_at.desc())
+        .limit(5)
+        .all()
+    )
+
+    top_events = query_events(
+        priority=priority_filter or None,
+        search=search or None,
+        hours=range_hours,
+        limit=12,
+    )
+    top_five = top_events[:5]
+
+    by_category = {}
+    for cat in ("AI", "CYBERSECURITY", "QUANTUM", "COMPUTER_SCIENCE"):
+        by_category[cat] = query_events(category=cat, limit=3)
+
+    research_events = query_events(research_only=True, limit=4)
+    trending_topics = detect_trending_topics(recent_hours=72, baseline_days=14, limit=8)
+    sources_health = Source.query.filter_by(enabled=True).order_by(Source.category.asc()).all()
+
+    digest = build_daily_digest(
+        tz_name=current_app.config.get("TIMEZONE", "Asia/Kolkata"),
+        dashboard_base_url=current_app.config.get("DASHBOARD_BASE_URL", "http://127.0.0.1:5000"),
+    )
+    digest_text = format_daily_digest_text(digest)
+
+    volume_series = get_daily_volume_series(days=7)
+    domain_dist = get_domain_distribution()
+
+    return render_template(
+        "overview.html",
+        active_page="overview",
+        kpi=kpi,
+        pending_alerts=pending_alerts,
+        top_five=top_five,
+        all_events=top_events,
+        by_category=by_category,
+        research_events=research_events,
+        trending_topics=trending_topics,
+        sources_health=sources_health,
+        digest=digest,
+        digest_text=digest_text,
+        volume_series=volume_series,
+        domain_dist=domain_dist,
+        saved_ids=saved_ids,
+        search=search,
+        priority_filter=priority_filter,
+        range_hours=range_hours,
+    )
+
+
+def _render_category_page(category: str, page_key: str, subtitle: str):
+    user = get_default_user()
+    saved_ids = get_saved_event_ids(user.id if user else None)
+    priority = request.args.get("priority", "").strip()
+    tag = request.args.get("tag", "").strip()
+    search = request.args.get("q", "").strip()
+
+    events = query_events(
+        category=category,
+        priority=priority or None,
+        tag=tag or None,
+        search=search or None,
+        limit=60,
+    )
+    available_tags = (
+        Tag.query.filter_by(tag_type="secondary").order_by(Tag.name.asc()).all()
+    )
+    stats = {
+        "total": len(events),
+        "critical": sum(1 for e in events if e.priority == "critical"),
+        "important": sum(1 for e in events if e.priority == "important"),
+        "confirmed": sum(1 for e in events if e.verification_status == "confirmed"),
+    }
+    return render_template(
+        "category.html",
+        active_page=page_key,
+        category_code=category,
+        subtitle=subtitle,
+        events=events,
+        stats=stats,
+        available_tags=available_tags,
+        saved_ids=saved_ids,
+        priority=priority,
+        selected_tag=tag,
+        search=search,
+    )
+
+
+@dashboard_bp.route("/ai")
+def ai_page():
+    return _render_category_page(
+        "AI", "ai", "Frontier models, agents, training systems, and AI research."
+    )
+
+
+@dashboard_bp.route("/cybersecurity")
+def cybersecurity_page():
+    return _render_category_page(
+        "CYBERSECURITY",
+        "cybersecurity",
+        "Advisories, KEV entries, zero-days, CVEs, and cryptography developments.",
+    )
+
+
+@dashboard_bp.route("/quantum")
+def quantum_page():
+    return _render_category_page(
+        "QUANTUM",
+        "quantum",
+        "Error correction, logical qubits, hardware milestones, and post-quantum crypto.",
+    )
+
+
+@dashboard_bp.route("/research")
+def research_page():
+    user = get_default_user()
+    saved_ids = get_saved_event_ids(user.id if user else None)
+    search = request.args.get("q", "").strip()
+    events = query_events(research_only=True, search=search or None, limit=60)
+    return render_template(
+        "research.html",
+        active_page="research",
+        events=events,
+        saved_ids=saved_ids,
+        search=search,
+    )
+
+
+@dashboard_bp.route("/trends")
+def trends_page():
+    topics = detect_trending_topics(recent_hours=72, baseline_days=14, limit=15)
+    weekly = build_weekly_report()
+    volume_series = get_daily_volume_series(days=7)
+    domain_dist = get_domain_distribution()
+    return render_template(
+        "trends.html",
+        active_page="trends",
+        topics=topics,
+        weekly=weekly,
+        volume_series=volume_series,
+        domain_dist=domain_dist,
+    )
+
+
+@dashboard_bp.route("/saved")
+def saved_page():
+    user = get_default_user()
+    events = query_events(saved_user_id=user.id, limit=100) if user else []
+    saved_ids = {e.id for e in events}
+    return render_template(
+        "saved.html",
+        active_page="saved",
+        events=events,
+        saved_ids=saved_ids,
+    )
+
+
+@dashboard_bp.route("/graph")
+def graph_page():
+    from app.intelligence.knowledge_graph import export_graph_payload
+
+    domain = (request.args.get("domain") or "ALL").upper()
+    cross_only = request.args.get("cross_only") == "1"
+    payload = export_graph_payload(
+        domain=None if domain == "ALL" else domain,
+        cross_domain_only=cross_only,
+        limit=60,
+    )
+    return render_template(
+        "graph.html",
+        active_page="graph",
+        graph_payload=payload,
+        selected_domain=domain,
+        cross_only=cross_only,
+    )
+
+
+@dashboard_bp.route("/signals")
+def signals_page():
+    from app.models import AnomalySignal, Event
+
+    signal_type = (request.args.get("type") or "").strip()
+    status_filter = (request.args.get("status") or "active").strip()
+
+    q = AnomalySignal.query
+    if status_filter and status_filter != "all":
+        q = q.filter_by(status=status_filter)
+    if signal_type:
+        q = q.filter_by(signal_type=signal_type)
+
+    signals = q.order_by(AnomalySignal.z_score.desc(), AnomalySignal.detected_at.desc()).limit(80).all()
+    all_ids = {eid for s in signals for eid in s.linked_event_ids}
+    event_map = {e.id: e for e in Event.query.filter(Event.id.in_(all_ids)).all()} if all_ids else {}
+
+    counts = {
+        "active": AnomalySignal.query.filter_by(status="active").count(),
+        "weak_signal": AnomalySignal.query.filter_by(status="active", signal_type="weak_signal").count(),
+        "topic_burst": AnomalySignal.query.filter_by(status="active", signal_type="topic_burst").count(),
+        "cross_domain_convergence": AnomalySignal.query.filter_by(
+            status="active", signal_type="cross_domain_convergence"
+        ).count(),
+        "source_spike": AnomalySignal.query.filter_by(status="active", signal_type="source_spike").count(),
+    }
+
+    return render_template(
+        "signals.html",
+        active_page="signals",
+        signals=signals,
+        event_map=event_map,
+        counts=counts,
+        selected_type=signal_type,
+        status_filter=status_filter,
+    )
+
+
+@dashboard_bp.route("/study")
+def study_page():
+    from app.intelligence.personalization import build_study_queue
+    from app.models import ResearchPaper
+
+    user = get_default_user()
+    queue = build_study_queue(user.id if user else None, limit=20)
+    papers = (
+        ResearchPaper.query.order_by(
+            ResearchPaper.impact_score.desc(), ResearchPaper.citation_count.desc()
+        )
+        .limit(40)
+        .all()
+    )
+    return render_template(
+        "study.html",
+        active_page="study",
+        study_queue=queue,
+        papers=papers,
+        citation_enabled=current_app.config.get("CITATION_ENRICHMENT_ENABLED", False),
+    )

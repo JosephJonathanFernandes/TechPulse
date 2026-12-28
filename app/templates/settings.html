@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Settings — TechPulse{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <h4 class="fw-bold mb-0">Settings &amp; Personalization</h4>
+  <div class="small" style="color: var(--tp-text-muted);">Configure topic interest weights (drives Personal Relevance R), digest schedule, alert gates, and WhatsApp delivery</div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <form method="post" class="d-flex flex-column gap-3">
+      <div class="tp-card">
+        <div class="tp-card-header"><h6 class="tp-card-title">Digest &amp; Alert Preferences</h6></div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small text-secondary">Timezone</label>
+            <input type="text" name="timezone" value="{{ prefs.timezone if prefs else 'Asia/Kolkata' }}" class="form-control form-control-sm form-control-tp">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-secondary">Daily Digest Time</label>
+            <input type="time" name="digest_time" value="{{ prefs.digest_time if prefs else '20:00' }}" class="form-control form-control-sm form-control-tp">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-secondary">Min Alert Score</label>
+            <input type="number" name="min_alert_score" min="0" max="100" step="1" value="{{ prefs.min_alert_score if prefs else 85 }}" class="form-control form-control-sm form-control-tp">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-secondary">Cooldown (minutes)</label>
+            <input type="number" name="cooldown_minutes" min="1" value="{{ prefs.cooldown_minutes if prefs else 30 }}" class="form-control form-control-sm form-control-tp">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-secondary">Max Daily Alerts</label>
+            <input type="number" name="max_daily_alerts" min="1" value="{{ prefs.max_daily_alerts if prefs else 5 }}" class="form-control form-control-sm form-control-tp">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-secondary">WhatsApp Number</label>
+            <input type="text" name="whatsapp_recipient" value="{{ prefs.whatsapp_recipient if prefs else '' }}" placeholder="91XXXXXXXXXX" class="form-control form-control-sm form-control-tp">
+          </div>
+          <div class="col-12 d-flex flex-wrap gap-4 pt-1">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" name="digest_enabled" id="digestEnabled" {{ 'checked' if prefs and prefs.digest_enabled }}>
+              <label class="form-check-label small" for="digestEnabled">Daily Digest Enabled</label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" name="alerts_enabled" id="alertsEnabled" {{ 'checked' if prefs and prefs.alerts_enabled }}>
+              <label class="form-check-label small" for="alertsEnabled">Critical Alerts Enabled</label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" name="whatsapp_opt_in" id="waOptIn" {{ 'checked' if prefs and prefs.whatsapp_opt_in }}>
+              <label class="form-check-label small" for="waOptIn">WhatsApp Opt-In</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tp-card">
+        <div class="tp-card-header"><h6 class="tp-card-title">Topic Interest Weights (0–100 → feeds Personal Relevance R)</h6></div>
+        <div class="row g-2">
+          {% for tag in all_tags %}
+            {% set w = interest_map.get(tag.id, 50)|int %}
+            <div class="col-md-6">
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="{{ 'fw-bold text-info' if tag.tag_type == 'category' else 'text-secondary' }}">{{ tag.name }}</span>
+                <span id="val_{{ tag.id }}" class="fw-semibold">{{ w }}</span>
+              </div>
+              <input type="range" class="form-range" min="0" max="100" step="5" name="interest_{{ tag.id }}" value="{{ w }}"
+                     oninput="document.getElementById('val_{{ tag.id }}').textContent = this.value">
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div>
+        <button type="submit" class="btn btn-primary btn-sm px-4">Save Preferences &amp; Weights</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Right Column: Runtime Status & Test Mode -->
+  <div class="col-lg-5 d-flex flex-column gap-3">
+    <div class="tp-card">
+      <div class="tp-card-header"><h6 class="tp-card-title">Runtime Integration Status</h6></div>
+      <div class="small">
+        <div class="d-flex justify-content-between py-1 border-bottom border-secondary-subtle">
+          <span class="text-secondary">AI Explanations</span>
+          <span class="{{ 'text-success' if config_summary.ai_enabled else 'text-warning' }}">
+            {{ 'Enabled (' + config_summary.ai_provider + ')' if config_summary.ai_enabled else 'Disabled (set AI_ENABLED=true in .env)' }}
+          </span>
+        </div>
+        <div class="d-flex justify-content-between py-1 border-bottom border-secondary-subtle">
+          <span class="text-secondary">WhatsApp Cloud API</span>
+          <span class="{{ 'text-success' if config_summary.whatsapp_enabled else 'text-warning' }}">
+            {{ 'Enabled (' + config_summary.whatsapp_api_version + ')' if config_summary.whatsapp_enabled else 'Disabled (Local Test Mode)' }}
+          </span>
+        </div>
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-secondary">Test Mode</span>
+          <span class="fw-semibold">{{ 'ON (logs locally)' if config_summary.whatsapp_test_mode else 'OFF (live sends)' }}</span>
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-3">
+        <button type="button" class="btn btn-sm btn-outline-info flex-grow-1" onclick="sendTestNotification('digest')">Test Digest</button>
+        <button type="button" class="btn btn-sm btn-outline-danger flex-grow-1" onclick="sendTestNotification('alert')">Test Alert</button>
+      </div>
+      <pre id="testNotifResult" class="small mt-2 mb-0 p-2 rounded" style="background: var(--tp-bg); max-height: 220px; overflow: auto; white-space: pre-wrap; color: var(--tp-text-muted);"></pre>
+    </div>
+
+    <div class="tp-card p-0 overflow-hidden">
+      <div class="tp-card-header px-3 pt-3 pb-2 mb-0"><h6 class="tp-card-title">Recent Delivery Logs</h6></div>
+      <div class="table-responsive">
+        <table class="table table-dark-tp mb-0 small">
+          <thead><tr><th class="ps-3">Notif</th><th>Channel</th><th>Status</th><th class="pe-3">Time</th></tr></thead>
+          <tbody>
+            {% for log in recent_delivery_logs %}
+            <tr>
+              <td class="ps-3">#{{ log.notification_id }}</td>
+              <td>{{ log.channel }}</td>
+              <td><span class="tp-badge {{ 'tp-badge-confirmed' if log.status in ['sent','delivered','read','test_logged'] else 'tp-badge-critical' }}">{{ log.status }}</span></td>
+              <td class="pe-3 text-secondary">{{ log.sent_at|timeago }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-secondary py-3">No delivery attempts logged yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Weak Signals & Anomalies — TechPulse{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0">Weak Signals &amp; Anomaly Detection</h4>
+    <div class="small" style="color: var(--tp-text-muted);">Statistical bursts, early high-signal low-coverage developments, and cross-domain convergences</div>
+  </div>
+  <button class="btn btn-sm btn-primary" onclick="runAnomalyDetection(this)">Run Detection Now</button>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md">
+    <div class="tp-kpi"><div class="tp-kpi-label">Active Signals</div><div class="tp-kpi-value text-light">{{ counts.active }}</div></div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="tp-kpi"><div class="tp-kpi-label">Weak Signals</div><div class="tp-kpi-value" style="color: var(--tp-moderate);">{{ counts.weak_signal }}</div></div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="tp-kpi"><div class="tp-kpi-label">Topic Bursts</div><div class="tp-kpi-value" style="color: var(--tp-critical);">{{ counts.topic_burst }}</div></div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="tp-kpi"><div class="tp-kpi-label">Cross-Domain</div><div class="tp-kpi-value" style="color: var(--tp-important);">{{ counts.cross_domain_convergence }}</div></div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="tp-kpi"><div class="tp-kpi-label">Source Spikes</div><div class="tp-kpi-value" style="color: var(--tp-purple);">{{ counts.source_spike }}</div></div>
+  </div>
+</div>
+
+<!-- Filter tabs -->
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% for key, label in [
+    ('', 'All Types'),
+    ('weak_signal', 'Weak Signals'),
+    ('topic_burst', 'Topic Bursts'),
+    ('cross_domain_convergence', 'Cross-Domain Convergence'),
+    ('source_spike', 'Source Spikes')
+  ] %}
+    <a href="{{ url_for('dashboard.signals_page', type=key or None, status=status_filter) }}"
+       class="btn btn-sm {{ 'btn-primary' if selected_type == key else 'btn-outline-secondary' }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% for sig in signals %}
+<div id="signal-card-{{ sig.id }}" class="tp-card mb-2">
+  <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+    <div class="flex-grow-1">
+      <div class="d-flex flex-wrap gap-1 align-items-center mb-1">
+        <span class="tp-badge {{ 'tp-badge-critical' if sig.severity == 'high' else ('tp-badge-important' if sig.severity == 'medium' else 'tp-badge-moderate') }}">{{ sig.severity }}</span>
+        <span class="tp-badge tp-badge-cat">{{ sig.signal_type.replace('_', ' ') }}</span>
+        <span class="tp-tag-chip">{{ sig.domain }}</span>
+        <span class="tp-tag-chip text-info">z={{ "%.2f"|format(sig.z_score) }}</span>
+        <span class="small ms-auto" style="color: var(--tp-text-dim);">{{ sig.detected_at|timeago }}</span>
+      </div>
+      <div class="fw-semibold mb-1">{{ sig.topic_or_entity }}</div>
+      <div class="small mb-2" style="color: var(--tp-text-muted);">{{ sig.explanation }}</div>
+      <div class="d-flex flex-wrap gap-1 align-items-center">
+        {% for eid in sig.linked_event_ids[:4] %}
+          {% if eid in event_map %}
+            <a href="{{ url_for('events.event_detail', event_id=eid) }}" class="tp-tag-chip text-light">#{{ eid }} {{ event_map[eid].title[:42] }}</a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% if sig.status == 'active' %}
+    <div class="d-flex gap-1">
+      <button class="btn btn-sm btn-outline-success py-0 px-2" onclick="handleSignalAction({{ sig.id }}, 'acknowledge')">Ack</button>
+      <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="handleSignalAction({{ sig.id }}, 'dismiss')">Dismiss</button>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="tp-card small text-secondary">No active anomaly signals match this filter. Click <strong>Run Detection Now</strong> to scan your intelligence database.</div>
+{% endfor %}
+{% endblock %}

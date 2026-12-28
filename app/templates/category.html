@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ category_code|cat_label }} — TechPulse{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0">{{ category_code|cat_label }} Intelligence</h4>
+    <div class="small" style="color: var(--tp-text-muted);">{{ subtitle }}</div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Total Events</div><div class="tp-kpi-value text-light">{{ stats.total }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Critical</div><div class="tp-kpi-value" style="color: var(--tp-critical);">{{ stats.critical }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Important</div><div class="tp-kpi-value" style="color: var(--tp-important);">{{ stats.important }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Confirmed</div><div class="tp-kpi-value" style="color: var(--tp-success);">{{ stats.confirmed }}</div></div>
+  </div>
+</div>
+
+<form method="get" class="tp-card mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm form-control-tp" placeholder="Filter {{ category_code|cat_label }} events…">
+    </div>
+    <div class="col-md-3">
+      <select name="priority" class="form-select form-select-sm form-select-tp">
+        <option value="">All Priorities</option>
+        {% for p in ['critical', 'important', 'moderate', 'low'] %}
+          <option value="{{ p }}" {{ 'selected' if priority == p }}>{{ p|title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="tag" class="form-select form-select-sm form-select-tp">
+        <option value="">All Tags</option>
+        {% for t in available_tags %}
+          <option value="{{ t.name }}" {{ 'selected' if selected_tag == t.name }}>{{ t.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-1">
+      <button type="submit" class="btn btn-sm btn-primary w-100">Go</button>
+    </div>
+  </div>
+</form>
+
+{% for ev in events %}
+  {% include "_event_row.html" %}
+{% else %}
+  <div class="tp-card small text-secondary">No {{ category_code|cat_label }} events match your filters yet.</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Saved Events — TechPulse{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <h4 class="fw-bold mb-0">Saved Developments</h4>
+  <div class="small" style="color: var(--tp-text-muted);">Bookmarked events for deeper technical study ({{ events|length }})</div>
+</div>
+
+{% for ev in events %}
+  {% include "_event_row.html" %}
+{% else %}
+  <div class="tp-card small text-secondary">
+    No saved events yet. Click <strong>Save ☆</strong> on any development to bookmark it here.
+  </div>
+{% endfor %}
+{% endblock %}

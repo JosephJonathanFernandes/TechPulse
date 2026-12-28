@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Research — TechPulse{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0">Research Papers &amp; Open Source</h4>
+    <div class="small" style="color: var(--tp-text-muted);">arXiv preprints, peer-reviewed papers, ACM/IEEE highlights, and open-source engineering releases</div>
+  </div>
+</div>
+
+<form method="get" class="tp-card mb-3">
+  <div class="d-flex gap-2">
+    <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm form-control-tp" placeholder="Search papers, open-source projects, architectures…">
+    <button class="btn btn-sm btn-primary" type="submit">Search</button>
+  </div>
+</form>
+
+{% for ev in events %}
+  {% include "_event_row.html" %}
+{% else %}
+  <div class="tp-card small text-secondary">No research papers or open-source releases matched yet.</div>
+{% endfor %}
+{% endblock %}

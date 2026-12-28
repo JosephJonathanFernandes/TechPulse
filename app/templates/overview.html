@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block title %}Overview — TechPulse{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0">News &amp; Intelligence</h4>
+    <div class="small" style="color: var(--tp-text-muted);">Event-centric personal technology intelligence · traceable to primary sources</div>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#digestModal">Daily Brief</button>
+    <a href="{{ url_for('settings.sources_page') }}" class="btn btn-sm btn-primary">Manage Sources</a>
+  </div>
+</div>
+
+<!-- KPI Strip -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md">
+    <div class="tp-kpi">
+      <div class="tp-kpi-label">Total Articles</div>
+      <div class="tp-kpi-value" style="color: #8ab7ff;">{{ kpi.total_articles }}</div>
+      <div class="tp-kpi-sub">Archived reports</div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="tp-kpi">
+      <div class="tp-kpi-label">Active Events</div>
+      <div class="tp-kpi-value text-light">{{ kpi.total_events }}</div>
+      <div class="tp-kpi-sub">Consolidated stories</div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="tp-kpi">
+      <div class="tp-kpi-label">Critical</div>
+      <div class="tp-kpi-value" style="color: var(--tp-critical);">{{ kpi.critical_events }}</div>
+      <div class="tp-kpi-sub">Priority ≥ 85 or override</div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="tp-kpi">
+      <div class="tp-kpi-label">New (24h)</div>
+      <div class="tp-kpi-value" style="color: var(--tp-success);">{{ kpi.new_24h }}</div>
+      <div class="tp-kpi-sub">Articles ingested</div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="tp-kpi">
+      <div class="tp-kpi-label">Sources Healthy</div>
+      <div class="tp-kpi-value" style="color: var(--tp-important);">{{ kpi.healthy_sources }}/{{ kpi.active_sources }}</div>
+      <div class="tp-kpi-sub">Enabled collectors</div>
+    </div>
+  </div>
+</div>
+
+<!-- Pending Critical Alerts -->
+{% if pending_alerts %}
+<div class="tp-alert-strip mb-3">
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <span class="tp-badge tp-badge-critical">Critical Alerts Awaiting Acknowledgment ({{ pending_alerts|length }})</span>
+  </div>
+  {% for alert in pending_alerts %}
+  <div id="alert-row-{{ alert.id }}" class="d-flex flex-wrap align-items-center justify-content-between gap-2 py-1 border-top border-danger-subtle">
+    <div class="small">
+      <a href="{{ url_for('events.event_detail', event_id=alert.event_id) }}" class="fw-semibold text-light">{{ alert.event.title }}</a>
+      <span class="text-secondary ms-1">— {{ alert.reason }}</span>
+    </div>
+    <div class="d-flex gap-1">
+      <button class="btn btn-sm btn-outline-success py-0 px-2" onclick="handleAlertAction({{ alert.id }}, 'acknowledge')">Ack</button>
+      <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="handleAlertAction({{ alert.id }}, 'dismiss')">Dismiss</button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Daily Intelligence Brief Hero Card -->
+<div class="tp-brief-hero mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <div class="d-flex align-items-center gap-2">
+      <span class="small fw-bold text-uppercase" style="color: var(--tp-accent); letter-spacing: 0.08em;">Daily Intelligence Brief</span>
+      <span class="tp-badge tp-badge-cat">{{ digest.date }}</span>
+    </div>
+    <button class="btn btn-sm btn-outline-info py-0 px-2" data-bs-toggle="modal" data-bs-target="#digestModal">Expand Briefing ›</button>
+  </div>
+  {% if digest.top_developments %}
+    {% set lead = digest.top_developments[0] %}
+    <h5 class="fw-bold mb-1">
+      <a href="{{ url_for('events.event_detail', event_id=lead.id) }}" class="text-light">{{ lead.title }}</a>
+    </h5>
+    <p class="small mb-2" style="color: var(--tp-text-muted);">
+      {{ (lead.latest_summary.what_happened if lead.latest_summary else lead.description)[:280] }}
+    </p>
+    <div class="d-flex flex-wrap gap-1">
+      {% for cat, cnt in digest.category_counts.items() %}
+        <span class="tp-tag-chip">{{ cat|cat_label }}: {{ cnt }}</span>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="small text-secondary">No developments collected yet. Run <code>scripts/run_collection.py</code> or <code>scripts/seed_demo_data.py</code>.</div>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <!-- Main Column: Top Events -->
+  <div class="col-lg-8">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+      <h6 class="tp-card-title mb-0">
+        {% if search %}Search results for "{{ search }}"{% else %}Top Developments{% endif %}
+      </h6>
+      <div class="d-flex gap-1">
+        {% for p in ['', 'critical', 'important', 'moderate'] %}
+          <a href="{{ url_for('dashboard.overview', priority=p or None, q=search or None) }}"
+             class="btn btn-sm py-0 px-2 {{ 'btn-primary' if priority_filter == p else 'btn-outline-secondary' }}">
+            {{ p|title if p else 'All' }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% for ev in all_events %}
+      {% include "_event_row.html" %}
+    {% else %}
+      <div class="tp-card text-secondary small">No matching events found.</div>
+    {% endfor %}
+
+    <!-- Latest by Category -->
+    <div class="row g-3 mt-2">
+      {% for cat, items in by_category.items() %}
+      <div class="col-md-6">
+        <div class="tp-card h-100">
+          <div class="tp-card-header">
+            <h6 class="tp-card-title">{{ cat|cat_label }}</h6>
+            <span class="small text-secondary">{{ items|length }}</span>
+          </div>
+          {% for ev in items %}
+            <div class="mb-2 pb-2 border-bottom border-secondary-subtle">
+              <div class="small fw-semibold">
+                <a href="{{ url_for('events.event_detail', event_id=ev.id) }}" class="text-light">{{ ev.title[:82] }}{% if ev.title|length > 82 %}…{% endif %}</a>
+              </div>
+              <div class="small" style="color: var(--tp-text-dim);">
+                <span class="tp-badge tp-badge-{{ ev.priority }}">{{ ev.priority }}</span>
+                · {{ "%.0f"|format(ev.latest_score) }} pts · {{ ev.source_count }} src
+              </div>
+            </div>
+          {% else %}
+            <div class="small text-secondary">No events yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Right Analytics Column -->
+  <div class="col-lg-4 d-flex flex-column gap-3">
+    <div class="tp-card">
+      <div class="tp-card-header"><h6 class="tp-card-title">7-Day Volume</h6></div>
+      <canvas id="volumeChart" height="165"></canvas>
+    </div>
+
+    <div class="tp-card">
+      <div class="tp-card-header"><h6 class="tp-card-title">Domain Mix</h6></div>
+      <canvas id="domainChart" height="185"></canvas>
+    </div>
+
+    <div class="tp-card">
+      <div class="tp-card-header">
+        <h6 class="tp-card-title">Trending Topics</h6>
+        <a href="{{ url_for('dashboard.trends_page') }}" class="small">View all ›</a>
+      </div>
+      <div class="d-flex flex-wrap gap-1">
+        {% for t in trending_topics %}
+          <span class="tp-tag-chip">{{ t.topic }} <strong class="text-info">{{ t.recent_count }}</strong></span>
+        {% else %}
+          <span class="small text-secondary">No trends yet.</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="tp-card">
+      <div class="tp-card-header">
+        <h6 class="tp-card-title">Recent Research</h6>
+        <a href="{{ url_for('dashboard.research_page') }}" class="small">All ›</a>
+      </div>
+      {% for r in research_events %}
+        <div class="mb-2 small">
+          <a href="{{ url_for('events.event_detail', event_id=r.id) }}" class="text-light fw-semibold">{{ r.title[:75] }}</a>
+          <div style="color: var(--tp-text-dim);">{{ r.primary_category|cat_label }} · {{ "%.0f"|format(r.latest_score) }} pts</div>
+        </div>
+      {% else %}
+        <div class="small text-secondary">No research events indexed yet.</div>
+      {% endfor %}
+    </div>
+
+    <div class="tp-card">
+      <div class="tp-card-header">
+        <h6 class="tp-card-title">Source Health</h6>
+        <a href="{{ url_for('settings.sources_page') }}" class="small">Registry ›</a>
+      </div>
+      <div class="small" style="max-height: 220px; overflow-y: auto;">
+        {% for s in sources_health[:12] %}
+          <div class="d-flex justify-content-between py-1 border-bottom border-secondary-subtle">
+            <span class="text-truncate me-2">
+              <span class="tp-health-dot {{ 'err' if s.last_error else 'ok' }}"></span>{{ s.name }}
+            </span>
+            <span style="color: var(--tp-text-dim);">{{ "%.0f"|format(s.reliability_score) }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Daily Digest Modal -->
+<div class="modal fade" id="digestModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content" style="background: var(--tp-surface); border: 1px solid var(--tp-border-strong);">
+      <div class="modal-header border-secondary-subtle">
+        <h6 class="modal-title fw-bold">TechPulse Daily Intelligence Briefing — {{ digest.date }}</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <pre class="small mb-0 p-3 rounded" style="background: var(--tp-bg); color: var(--tp-text); white-space: pre-wrap;">{{ digest_text }}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const volData = {{ volume_series|tojson }};
+const domData = {{ domain_dist|tojson }};
+if (document.getElementById("volumeChart") && window.Chart) {
+  new Chart(document.getElementById("volumeChart"), {
+    type: "bar",
+    data: {
+      labels: volData.labels.map(d => d.slice(5)),
+      datasets: [
+        { label: "Articles", data: volData.articles, backgroundColor: "rgba(79,140,255,0.65)", borderRadius: 4 },
+        { label: "Events", data: volData.events, backgroundColor: "rgba(45,212,191,0.75)", borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: "#8b9ab8", boxWidth: 10 } } },
+      scales: {
+        x: { ticks: { color: "#8b9ab8" }, grid: { color: "rgba(30,42,66,0.4)" } },
+        y: { ticks: { color: "#8b9ab8", precision: 0 }, grid: { color: "rgba(30,42,66,0.4)" } }
+      }
+    }
+  });
+}
+if (document.getElementById("domainChart") && window.Chart) {
+  new Chart(document.getElementById("domainChart"), {
+    type: "doughnut",
+    data: {
+      labels: domData.labels,
+      datasets: [{
+        data: domData.values,
+        backgroundColor: ["#4f8cff", "#ff4d6a", "#a78bfa", "#2dd4bf", "#f5a623", "#64748b"],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: "bottom", labels: { color: "#8b9ab8", boxWidth: 10, font: { size: 10 } } } }
+    }
+  });
+}
+</script>
+{% endblock %}

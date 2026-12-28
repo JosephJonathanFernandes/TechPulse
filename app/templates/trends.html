@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Trends — TechPulse{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <h4 class="fw-bold mb-0">Trends &amp; Weekly Intelligence</h4>
+  <div class="small" style="color: var(--tp-text-muted);">Velocity comparison of recent mentions vs trailing baseline window</div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-7">
+    <div class="tp-card h-100">
+      <div class="tp-card-header"><h6 class="tp-card-title">7-Day Article vs Event Volume</h6></div>
+      <canvas id="trendVolumeChart" height="175"></canvas>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="tp-card h-100">
+      <div class="tp-card-header"><h6 class="tp-card-title">Domain Distribution</h6></div>
+      <canvas id="trendDomainChart" height="175"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="tp-card mb-3 p-0 overflow-hidden">
+  <div class="tp-card-header px-3 pt-3 pb-2 mb-0">
+    <h6 class="tp-card-title">Rising Technical Topics</h6>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-dark-tp table-hover mb-0 align-middle">
+      <thead>
+        <tr>
+          <th class="ps-3">Topic / Tag</th>
+          <th>Recent (72h)</th>
+          <th>Baseline</th>
+          <th>Change</th>
+          <th>Trend Score</th>
+          <th class="pe-3">Top Event</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in topics %}
+        <tr>
+          <td class="ps-3"><span class="tp-tag-chip text-info">{{ t.topic }}</span></td>
+          <td class="fw-semibold">{{ t.recent_count }}</td>
+          <td class="text-secondary">{{ t.baseline_count }}</td>
+          <td class="{{ 'text-success' if t.pct_change >= 0 else 'text-danger' }}">{{ '%+.1f'|format(t.pct_change) }}%</td>
+          <td class="fw-semibold">{{ t.trend_score }}</td>
+          <td class="pe-3 small">
+            {% if t.top_events %}
+              <a href="{{ url_for('events.event_detail', event_id=t.top_events[0].id) }}" class="text-light">{{ t.top_events[0].title[:65] }}</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-secondary py-4 small">Not enough event history yet for trend velocity.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="tp-card">
+  <div class="tp-card-header">
+    <h6 class="tp-card-title">Weekly Report ({{ weekly.window_start }} to {{ weekly.window_end }})</h6>
+    <span class="small text-secondary">{{ weekly.total_events }} events · {{ weekly.total_articles }} articles</span>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    {% for k, v in weekly.by_priority.items() %}
+      <span class="tp-badge tp-badge-{{ k }}">{{ k }}: {{ v }}</span>
+    {% endfor %}
+  </div>
+  <div class="row g-2">
+    {% for ev in weekly.top_events %}
+      <div class="col-md-6">
+        <div class="p-2 rounded border border-secondary-subtle small">
+          <a href="{{ url_for('events.event_detail', event_id=ev.id) }}" class="fw-semibold text-light">{{ ev.title }}</a>
+          <div style="color: var(--tp-text-dim);">{{ ev.primary_category|cat_label }} · {{ ev.latest_score }} pts · {{ ev.source_count }} src</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const vol = {{ volume_series|tojson }};
+const dom = {{ domain_dist|tojson }};
+if (window.Chart) {
+  new Chart(document.getElementById("trendVolumeChart"), {
+    type: "line",
+    data: {
+      labels: vol.labels.map(d => d.slice(5)),
+      datasets: [
+        { label: "Articles", data: vol.articles, borderColor: "#4f8cff", backgroundColor: "rgba(79,140,255,0.15)", fill: true, tension: 0.3 },
+        { label: "Events", data: vol.events, borderColor: "#2dd4bf", backgroundColor: "rgba(45,212,191,0.15)", fill: true, tension: 0.3 }
+      ]
+    },
+    options: { plugins: { legend: { labels: { color: "#8b9ab8" } } }, scales: { x: { ticks: { color: "#8b9ab8" } }, y: { ticks: { color: "#8b9ab8", precision: 0 } } } }
+  });
+  new Chart(document.getElementById("trendDomainChart"), {
+    type: "polarArea",
+    data: {
+      labels: dom.labels,
+      datasets: [{ data: dom.values, backgroundColor: ["rgba(79,140,255,0.65)", "rgba(255,77,106,0.65)", "rgba(167,139,250,0.65)", "rgba(45,212,191,0.65)", "rgba(245,166,35,0.65)", "rgba(100,116,139,0.65)"] }]
+    },
+    options: { plugins: { legend: { position: "bottom", labels: { color: "#8b9ab8", font: { size: 10 } } } } }
+  });
+}
+</script>
+{% endblock %}
