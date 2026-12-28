@@ -1,0 +1,1580 @@
+[
+  {
+    "source_name": "CISA Known Exploited Vulnerabilities (KEV)",
+    "title": "CISA KEV: CVE-2026-41102 \u2014 Cisco IOS XE Remote Code Execution Vulnerability",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-41102",
+    "description": "Cisco IOS XE web management interface authentication bypass allows unauthenticated remote code execution. Actively exploited in the wild.",
+    "published_at": "2026-12-27T08:00:00+00:00",
+    "expected_cluster_id": "cl_kev_cisco",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": true,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_kev": true,
+      "actively_exploited": true,
+      "cve_id": "CVE-2026-41102",
+      "cvss_score": 9.8
+    }
+  },
+  {
+    "source_name": "CISA Cybersecurity Advisories",
+    "title": "Emergency Advisory: Actively Exploited CVE-2026-41102 in Cisco IOS XE Routers",
+    "url": "https://www.cisa.gov/alerts/cve-2026-41102-cisco",
+    "description": "CISA confirms active exploitation of CVE-2026-41102 targeting exposed Cisco IOS XE enterprise routers.",
+    "published_at": "2026-12-27T08:00:00+00:00",
+    "expected_cluster_id": "cl_kev_cisco",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": true,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "actively_exploited": true,
+      "cve_id": "CVE-2026-41102",
+      "cvss_score": 9.8
+    }
+  },
+  {
+    "source_name": "Krebs on Security",
+    "title": "Threat Actors Exploit Cisco IOS XE CVE-2026-41102 for Persistent Implants",
+    "url": "https://krebsonsecurity.com/2026/12/cisco-cve-2026-41102",
+    "description": "Attackers chain CVE-2026-41102 on unpatched Cisco IOS XE gateways to install stealthy rootkits.",
+    "published_at": "2026-12-27T09:00:00+00:00",
+    "expected_cluster_id": "cl_kev_cisco",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": true,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "cve_id": "CVE-2026-41102"
+    }
+  },
+  {
+    "source_name": "Schneier on Security",
+    "title": "Active Exploitation of CVE-2026-41102 in Cisco IOS XE Perimeter Gear",
+    "url": "https://www.schneier.com/blog/cve-2026-41102-ios-xe",
+    "description": "Cisco IOS XE routers are under active exploitation via CVE-2026-41102 authentication bypass.",
+    "published_at": "2026-12-27T09:00:00+00:00",
+    "expected_cluster_id": "cl_kev_cisco",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": true,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "cve_id": "CVE-2026-41102"
+    }
+  },
+  {
+    "source_name": "NIST NVD CVE Feed",
+    "title": "CVE-2026-41102 (CVSS 9.8 CRITICAL): Cisco IOS XE Web UI Auth Bypass",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-41102?utm_source=nvd_mirror",
+    "description": "Duplicate canonical URL mirror of CVE-2026-41102.",
+    "published_at": "2026-12-27T08:00:00+00:00",
+    "expected_cluster_id": "cl_kev_cisco",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": true,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "cve_id": "CVE-2026-41102",
+      "cvss_score": 9.8
+    }
+  },
+  {
+    "source_name": "CISA Known Exploited Vulnerabilities (KEV)",
+    "title": "CISA KEV: CVE-2026-52208 \u2014 Fortinet FortiOS SSL VPN Heap Overflow",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-52208",
+    "description": "Actively exploited heap buffer overflow vulnerability CVE-2026-52208 in Fortinet FortiOS SSL VPN allows remote code execution.",
+    "published_at": "2026-12-27T07:00:00+00:00",
+    "expected_cluster_id": "cl_kev_fortinet",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": true,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_kev": true,
+      "actively_exploited": true,
+      "cve_id": "CVE-2026-52208",
+      "cvss_score": 9.6
+    }
+  },
+  {
+    "source_name": "CISA Cybersecurity Advisories",
+    "title": "CISA Warns of Fortinet FortiOS SSL VPN Exploitation CVE-2026-52208",
+    "url": "https://www.cisa.gov/alerts/fortinet-cve-2026-52208",
+    "description": "Federal agencies ordered to patch Fortinet FortiOS CVE-2026-52208 immediately amid active ransomware exploitation.",
+    "published_at": "2026-12-27T07:00:00+00:00",
+    "expected_cluster_id": "cl_kev_fortinet",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": true,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "actively_exploited": true,
+      "cve_id": "CVE-2026-52208"
+    }
+  },
+  {
+    "source_name": "Krebs on Security",
+    "title": "Ransomware Gangs Target Fortinet FortiOS SSL VPN Flaw CVE-2026-52208",
+    "url": "https://krebsonsecurity.com/2026/12/fortinet-cve-2026-52208",
+    "description": "Heap buffer overflow CVE-2026-52208 exploited on unpatched FortiGate SSL VPN firewalls.",
+    "published_at": "2026-12-27T08:00:00+00:00",
+    "expected_cluster_id": "cl_kev_fortinet",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": true,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "cve_id": "CVE-2026-52208"
+    }
+  },
+  {
+    "source_name": "Cloudflare Engineering Blog",
+    "title": "Mitigating Mass Scanning for Fortinet FortiOS CVE-2026-52208 Across Edge Networks",
+    "url": "https://blog.cloudflare.com/mitigating-fortinet-cve-2026-52208",
+    "description": "Telemetry analysis of exploit attempts hitting FortiOS SSL VPN endpoints for CVE-2026-52208.",
+    "published_at": "2026-12-27T08:00:00+00:00",
+    "expected_cluster_id": "cl_kev_fortinet",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": true,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "cve_id": "CVE-2026-52208"
+    }
+  },
+  {
+    "source_name": "Google Research & Quantum AI Blog",
+    "title": "Below-Threshold Quantum Error Correction Achieved on Distance-7 Surface Code Processor",
+    "url": "https://research.google/blog/distance-7-surface-code-2026",
+    "description": "Google Quantum AI demonstrates exponential logical qubit error suppression scaling distance-3, distance-5, and distance-7 surface code qubits.",
+    "published_at": "2026-12-27T05:00:00+00:00",
+    "expected_cluster_id": "cl_qec_d7",
+    "expected_categories": [
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_research_paper": true
+    }
+  },
+  {
+    "source_name": "IBM Quantum Blog",
+    "title": "Technical Review: Distance-7 Surface Code Quantum Error Correction Threshold Results",
+    "url": "https://www.ibm.com/quantum/blog/distance-7-surface-code-review",
+    "description": "Analyzing Google's below-threshold distance-7 surface code logical qubit error suppression and decoder latency tradeoffs.",
+    "published_at": "2026-12-27T06:00:00+00:00",
+    "expected_cluster_id": "cl_qec_d7",
+    "expected_categories": [
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "NIST Information Technology & Quantum News",
+    "title": "Evaluating Distance-7 Surface Code Logical Qubit Error Correction Benchmarks",
+    "url": "https://www.nist.gov/news/distance-7-surface-code-logical-qubits",
+    "description": "Summary of the distance-7 surface code below-threshold quantum error correction milestone for superconducting processors.",
+    "published_at": "2026-12-27T07:00:00+00:00",
+    "expected_cluster_id": "cl_qec_d7",
+    "expected_categories": [
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "IEEE Spectrum Computing",
+    "title": "Distance-7 Surface Code Achieves Below-Threshold Logical Qubit Error Suppression",
+    "url": "https://spectrum.ieee.org/distance-7-surface-code-qubits",
+    "description": "New distance-7 surface code experiment verifies below-threshold quantum error correction scaling on superconducting hardware.",
+    "published_at": "2026-12-27T07:00:00+00:00",
+    "expected_cluster_id": "cl_qec_d7",
+    "expected_categories": [
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "OpenAI News",
+    "title": "Introducing OpenAI Reasoner-2: Sparse Mixture-of-Experts Reasoning Model",
+    "url": "https://openai.com/news/reasoner-2-moe",
+    "description": "OpenAI releases Reasoner-2, a sparse mixture-of-experts LLM with native tool use and formal reasoning benchmarks.",
+    "published_at": "2026-12-27T04:00:00+00:00",
+    "expected_cluster_id": "cl_reasoner2",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Hugging Face Blog",
+    "title": "Evaluating OpenAI Reasoner-2 Sparse Mixture-of-Experts Reasoning Benchmarks",
+    "url": "https://huggingface.co/blog/reasoner-2-moe-eval",
+    "description": "Benchmark comparison of OpenAI Reasoner-2 sparse mixture-of-experts reasoning model against open-weights LLMs.",
+    "published_at": "2026-12-27T05:00:00+00:00",
+    "expected_cluster_id": "cl_reasoner2",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "MIT News AI",
+    "title": "OpenAI Releases Reasoner-2 Sparse Mixture-of-Experts Reasoning Model for Math and Code",
+    "url": "https://news.mit.edu/reasoner-2-sparse-moe",
+    "description": "Technical overview of OpenAI Reasoner-2 sparse mixture-of-experts architecture and verification results.",
+    "published_at": "2026-12-27T05:00:00+00:00",
+    "expected_cluster_id": "cl_reasoner2",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Microsoft Research Blog",
+    "title": "Benchmarking OpenAI Reasoner-2 Sparse Mixture-of-Experts Reasoning Workflows",
+    "url": "https://www.microsoft.com/en-us/research/reasoner-2-benchmarks",
+    "description": "Analysis of Reasoner-2 sparse mixture-of-experts tool use and reasoning latency on Azure enterprise tasks.",
+    "published_at": "2026-12-27T06:00:00+00:00",
+    "expected_cluster_id": "cl_reasoner2",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "OpenAI News",
+    "title": "Introducing OpenAI Reasoner-2 Sparse Mixture-of-Experts Reasoning Model!",
+    "url": "https://openai.com/news/reasoner-2-moe-reprint",
+    "description": "Exact punctuation-normalized title duplicate of Reasoner-2 announcement.",
+    "published_at": "2026-12-27T04:00:00+00:00",
+    "expected_cluster_id": "cl_reasoner2",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "NIST Information Technology & Quantum News",
+    "title": "NIST Publishes Final Migration Profile for ML-KEM and ML-DSA Post-Quantum Cryptography",
+    "url": "https://www.nist.gov/news/ml-kem-ml-dsa-migration-2026",
+    "description": "Official NIST guidance for enterprise transition from RSA and ECC to lattice-based ML-KEM and ML-DSA algorithms.",
+    "published_at": "2026-12-27T01:00:00+00:00",
+    "expected_cluster_id": "cl_pqc_nist",
+    "expected_categories": [
+      "CYBERSECURITY",
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Cloudflare Engineering Blog",
+    "title": "Deploying NIST ML-KEM and ML-DSA Post-Quantum Cryptography Migration Profile at Scale",
+    "url": "https://blog.cloudflare.com/ml-kem-ml-dsa-migration-profile",
+    "description": "How Cloudflare adopts NIST ML-KEM and ML-DSA post-quantum cryptography migration guidance across TLS handshakes.",
+    "published_at": "2026-12-27T02:00:00+00:00",
+    "expected_cluster_id": "cl_pqc_nist",
+    "expected_categories": [
+      "CYBERSECURITY",
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Schneier on Security",
+    "title": "Commentary on NIST ML-KEM and ML-DSA Post-Quantum Cryptography Migration Profile",
+    "url": "https://www.schneier.com/blog/ml-kem-ml-dsa-migration",
+    "description": "Key takeaways from NIST's final ML-KEM and ML-DSA post-quantum cryptography migration guidance.",
+    "published_at": "2026-12-27T03:00:00+00:00",
+    "expected_cluster_id": "cl_pqc_nist",
+    "expected_categories": [
+      "CYBERSECURITY",
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Cloudflare Engineering Blog",
+    "title": "Zero-Copy Packet Filtering in Linux Kernel 6.14 Using Verified eBPF Arenas",
+    "url": "https://blog.cloudflare.com/ebpf-arenas-linux-614",
+    "description": "Using verified eBPF arenas in Linux kernel 6.14 cuts DDoS packet filtering CPU overhead on edge servers.",
+    "published_at": "2026-12-27T00:00:00+00:00",
+    "expected_cluster_id": "cl_ebpf_614",
+    "expected_categories": [
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Communications of the ACM",
+    "title": "Linux Kernel 6.14 Verified eBPF Arenas for Zero-Copy Packet Filtering",
+    "url": "https://cacm.acm.org/ebpf-arenas-linux-614",
+    "description": "Systems analysis of verified eBPF arenas in Linux kernel 6.14 enabling safe zero-copy packet filtering.",
+    "published_at": "2026-12-27T01:00:00+00:00",
+    "expected_cluster_id": "cl_ebpf_614",
+    "expected_categories": [
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "IEEE Spectrum Computing",
+    "title": "How Verified eBPF Arenas Speed Up Linux Kernel 6.14 Packet Filtering",
+    "url": "https://spectrum.ieee.org/linux-614-ebpf-arenas",
+    "description": "Engineering review of memory-safe eBPF arenas in Linux kernel 6.14 for high-throughput networking.",
+    "published_at": "2026-12-27T02:00:00+00:00",
+    "expected_cluster_id": "cl_ebpf_614",
+    "expected_categories": [
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "MIT Technology Review",
+    "title": "EU AI Act High-Risk Compliance Enforcement Deadline Hits Hyperscaler Cloud Providers",
+    "url": "https://www.technologyreview.com/eu-ai-act-deadline-2026",
+    "description": "New EU AI Act regulation and compliance audits take effect for enterprise cloud infrastructure platforms.",
+    "published_at": "2026-12-26T22:00:00+00:00",
+    "expected_cluster_id": "cl_eu_ai_act",
+    "expected_categories": [
+      "INDUSTRY",
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Microsoft Research Blog",
+    "title": "Navigating the EU AI Act High-Risk Compliance Enforcement Deadline for Enterprise Cloud",
+    "url": "https://www.microsoft.com/research/eu-ai-act-compliance-deadline",
+    "description": "Policy and compliance architecture review for the EU AI Act high-risk enforcement deadline.",
+    "published_at": "2026-12-26T23:00:00+00:00",
+    "expected_cluster_id": "cl_eu_ai_act",
+    "expected_categories": [
+      "INDUSTRY",
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Communications of the ACM",
+    "title": "Implications of the EU AI Act High-Risk Compliance Enforcement Deadline",
+    "url": "https://cacm.acm.org/eu-ai-act-compliance-deadline",
+    "description": "Legal and engineering requirements triggered by the EU AI Act high-risk regulation deadline.",
+    "published_at": "2026-12-27T00:00:00+00:00",
+    "expected_cluster_id": "cl_eu_ai_act",
+    "expected_categories": [
+      "INDUSTRY",
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "IEEE Spectrum Computing",
+    "title": "Optical Chiplet Interconnects Reach 3.2 Tbps on 2nm Pilot Semiconductor Wafers",
+    "url": "https://spectrum.ieee.org/optical-chiplet-32tbps-2nm",
+    "description": "Silicon photonics optical chiplet links achieve 3.2 Tbps per package on 2nm EUV wafers with lower energy per bit.",
+    "published_at": "2026-12-26T19:00:00+00:00",
+    "expected_cluster_id": "cl_optical_2nm",
+    "expected_categories": [
+      "EMERGING_TECH"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "NVIDIA Technical Blog",
+    "title": "Co-Packaged Optical Chiplet Interconnects Hit 3.2 Tbps on 2nm Pilot Wafers",
+    "url": "https://developer.nvidia.com/blog/optical-chiplet-32tbps-2nm",
+    "description": "Hardware architecture evaluation of 3.2 Tbps optical chiplet interconnects on 2nm pilot wafers for GPU clusters.",
+    "published_at": "2026-12-26T20:00:00+00:00",
+    "expected_cluster_id": "cl_optical_2nm",
+    "expected_categories": [
+      "EMERGING_TECH"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "MIT Technology Review",
+    "title": "2nm Optical Chiplet Interconnects Break 3.2 Tbps Barrier for Data Center Silicon",
+    "url": "https://www.technologyreview.com/optical-chiplet-2nm-32tbps",
+    "description": "Semiconductor breakthrough in 3.2 Tbps co-packaged optical chiplet interconnects built on 2nm wafers.",
+    "published_at": "2026-12-26T21:00:00+00:00",
+    "expected_cluster_id": "cl_optical_2nm",
+    "expected_categories": [
+      "EMERGING_TECH"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "CISA Known Exploited Vulnerabilities (KEV)",
+    "title": "CISA KEV: CVE-2026-59004 \u2014 Ivanti Connect Secure Authentication Bypass",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59004",
+    "description": "Ivanti Connect Secure CVE-2026-59004 allows unauthenticated remote code execution and is actively exploited.",
+    "published_at": "2026-12-27T09:00:00+00:00",
+    "expected_cluster_id": "cl_kev_ivanti",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": true,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_kev": true,
+      "actively_exploited": true,
+      "cve_id": "CVE-2026-59004",
+      "cvss_score": 9.9
+    }
+  },
+  {
+    "source_name": "CISA Cybersecurity Advisories",
+    "title": "Immediate Action Required for Exploited Ivanti CVE-2026-59004 Zero-Day",
+    "url": "https://www.cisa.gov/alerts/ivanti-cve-2026-59004",
+    "description": "Emergency security advisory for actively exploited zero-day CVE-2026-59004 affecting Ivanti Connect Secure.",
+    "published_at": "2026-12-27T09:00:00+00:00",
+    "expected_cluster_id": "cl_kev_ivanti",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": true,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "actively_exploited": true,
+      "cve_id": "CVE-2026-59004"
+    }
+  },
+  {
+    "source_name": "OpenAI News",
+    "title": "Whisper-Next Multilingual Speech Transcription Model Released",
+    "url": "https://example.org/techpulse/standalone/1",
+    "description": "Whisper-Next Multilingual Speech Transcription Model Released. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T03:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_1",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Google DeepMind Blog",
+    "title": "AlphaFold-Crystal Predicts Solid-State Battery Electrolyte Lattices",
+    "url": "https://example.org/techpulse/standalone/2",
+    "description": "AlphaFold-Crystal Predicts Solid-State Battery Electrolyte Lattices. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T02:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_2",
+    "expected_categories": [
+      "AI",
+      "EMERGING_TECH"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Hugging Face Blog",
+    "title": "SmolVLM-3 Compact Multimodal Vision-Language Transformer Weights Released",
+    "url": "https://example.org/techpulse/standalone/3",
+    "description": "SmolVLM-3 Compact Multimodal Vision-Language Transformer Weights Released. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T01:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_3",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "arXiv cs.LG",
+    "title": "FlashKV-Quant: Sub-4-Bit KV-Cache Compression for Long-Context Transformers",
+    "url": "https://example.org/techpulse/standalone/4",
+    "description": "FlashKV-Quant: Sub-4-Bit KV-Cache Compression for Long-Context Transformers. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T00:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_4",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_research_paper": true
+    }
+  },
+  {
+    "source_name": "arXiv cs.AI",
+    "title": "Capability Tokens for Mitigating Prompt Injection in Autonomous AI Agents",
+    "url": "https://example.org/techpulse/standalone/5",
+    "description": "Capability Tokens for Mitigating Prompt Injection in Autonomous AI Agents. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T23:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_5",
+    "expected_categories": [
+      "AI",
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_research_paper": true
+    }
+  },
+  {
+    "source_name": "arXiv cs.CL",
+    "title": "Cross-Lingual Tokenization Efficiency in Low-Resource Indic Language Models",
+    "url": "https://example.org/techpulse/standalone/6",
+    "description": "Cross-Lingual Tokenization Efficiency in Low-Resource Indic Language Models. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T22:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_6",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_research_paper": true
+    }
+  },
+  {
+    "source_name": "arXiv cs.LG",
+    "title": "Stochastic Weight Averaging for Stable Diffusion Fine-Tuning Schedules",
+    "url": "https://example.org/techpulse/standalone/7",
+    "description": "Stochastic Weight Averaging for Stable Diffusion Fine-Tuning Schedules. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T21:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_7",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_research_paper": true
+    }
+  },
+  {
+    "source_name": "MIT News AI",
+    "title": "Interpretable Sparse Autoencoders Map Clinical Reasoning Features in LLMs",
+    "url": "https://example.org/techpulse/standalone/8",
+    "description": "Interpretable Sparse Autoencoders Map Clinical Reasoning Features in LLMs. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T20:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_8",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "arXiv cs.AI",
+    "title": "Hierarchical Monte Carlo Tree Search for Automated Theorem Proving Agents",
+    "url": "https://example.org/techpulse/standalone/9",
+    "description": "Hierarchical Monte Carlo Tree Search for Automated Theorem Proving Agents. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T19:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_9",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_research_paper": true
+    }
+  },
+  {
+    "source_name": "Hugging Face Blog",
+    "title": "Deploying Speculative Decoding With Draft Models on Consumer CPUs",
+    "url": "https://example.org/techpulse/standalone/10",
+    "description": "Deploying Speculative Decoding With Draft Models on Consumer CPUs. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T18:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_10",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Google DeepMind Blog",
+    "title": "WeatherNext-Pro Ensemble Diffusion Improves Cyclone Track Forecasting",
+    "url": "https://example.org/techpulse/standalone/11",
+    "description": "WeatherNext-Pro Ensemble Diffusion Improves Cyclone Track Forecasting. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T17:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_11",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "arXiv cs.CL",
+    "title": "Evaluating Retrieval-Augmented Generation Hallucination Rates on Legal Corpora",
+    "url": "https://example.org/techpulse/standalone/12",
+    "description": "Evaluating Retrieval-Augmented Generation Hallucination Rates on Legal Corpora. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T16:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_12",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_research_paper": true
+    }
+  },
+  {
+    "source_name": "OpenAI News",
+    "title": "Realtime Voice Latency Benchmarks for Streaming Audio Transformers",
+    "url": "https://example.org/techpulse/standalone/13",
+    "description": "Realtime Voice Latency Benchmarks for Streaming Audio Transformers. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T15:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_13",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "arXiv cs.LG",
+    "title": "Low-Rank Adaptation Rank Selection via Gradient Spectral Entropy",
+    "url": "https://example.org/techpulse/standalone/14",
+    "description": "Low-Rank Adaptation Rank Selection via Gradient Spectral Entropy. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T14:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_14",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_research_paper": true
+    }
+  },
+  {
+    "source_name": "MIT News AI",
+    "title": "Graph Neural Networks Accelerate Molecular Catalyst Screening Pipelines",
+    "url": "https://example.org/techpulse/standalone/15",
+    "description": "Graph Neural Networks Accelerate Molecular Catalyst Screening Pipelines. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T13:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_15",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Krebs on Security",
+    "title": "BGP Route Hijack Disrupts Regional Telecommunications Traffic in Southeast Asia",
+    "url": "https://example.org/techpulse/standalone/16",
+    "description": "BGP Route Hijack Disrupts Regional Telecommunications Traffic in Southeast Asia. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T12:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_16",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Schneier on Security",
+    "title": "Analysis of Timing Side-Channel Leakage in Hardware Security Modules",
+    "url": "https://example.org/techpulse/standalone/17",
+    "description": "Analysis of Timing Side-Channel Leakage in Hardware Security Modules. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T11:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_17",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Cloudflare Engineering Blog",
+    "title": "Anatomy of a Record 4.8 Tbps Volumetric DDoS Botnet Campaign",
+    "url": "https://example.org/techpulse/standalone/18",
+    "description": "Anatomy of a Record 4.8 Tbps Volumetric DDoS Botnet Campaign. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T10:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_18",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "NIST NVD CVE Feed",
+    "title": "CVE-2026-30112 (CVSS 5.3 MEDIUM): Local Path Traversal in Legacy CLI Parser",
+    "url": "https://example.org/techpulse/standalone/19",
+    "description": "CVE-2026-30112 (CVSS 5.3 MEDIUM): Local Path Traversal in Legacy CLI Parser. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T09:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_19",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {
+      "cve_id": "CVE-2026-30112",
+      "cvss_score": 5.3
+    }
+  },
+  {
+    "source_name": "Krebs on Security",
+    "title": "Phishing Kits Adopt Reverse-Proxy Session Cookie Theft Against Enterprise SSO",
+    "url": "https://example.org/techpulse/standalone/20",
+    "description": "Phishing Kits Adopt Reverse-Proxy Session Cookie Theft Against Enterprise SSO. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T04:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_20",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Schneier on Security",
+    "title": "Cryptographic Auditing Challenges in End-to-End Encrypted Messaging Backups",
+    "url": "https://example.org/techpulse/standalone/21",
+    "description": "Cryptographic Auditing Challenges in End-to-End Encrypted Messaging Backups. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T03:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_21",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "NIST NVD CVE Feed",
+    "title": "CVE-2026-31004 (CVSS 6.5 MEDIUM): Stored XSS Vulnerability in Admin Analytics Panel",
+    "url": "https://example.org/techpulse/standalone/22",
+    "description": "CVE-2026-31004 (CVSS 6.5 MEDIUM): Stored XSS Vulnerability in Admin Analytics Panel. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T02:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_22",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {
+      "cve_id": "CVE-2026-31004",
+      "cvss_score": 6.5
+    }
+  },
+  {
+    "source_name": "Cloudflare Engineering Blog",
+    "title": "Zero-Knowledge Proofs for Privacy-Preserving Bot Verification Tokens",
+    "url": "https://example.org/techpulse/standalone/23",
+    "description": "Zero-Knowledge Proofs for Privacy-Preserving Bot Verification Tokens. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T01:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_23",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Krebs on Security",
+    "title": "Supply-Chain Malware Found Inside Typosquatted PyPI Packaging Utilities",
+    "url": "https://example.org/techpulse/standalone/24",
+    "description": "Supply-Chain Malware Found Inside Typosquatted PyPI Packaging Utilities. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T00:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_24",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Schneier on Security",
+    "title": "Ransomware Extortion Trends Shift Toward Cloud Backup Deletion Tactics",
+    "url": "https://example.org/techpulse/standalone/25",
+    "description": "Ransomware Extortion Trends Shift Toward Cloud Backup Deletion Tactics. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T23:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_25",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "IBM Quantum Blog",
+    "title": "Modular Cryogenic Dilution Couplers Reduce Crosstalk in Heron Processors",
+    "url": "https://example.org/techpulse/standalone/26",
+    "description": "Modular Cryogenic Dilution Couplers Reduce Crosstalk in Heron Processors. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T22:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_26",
+    "expected_categories": [
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "arXiv quant-ph",
+    "title": "LDPC Quantum Error Correction Codes With Constant Encoding Overhead",
+    "url": "https://example.org/techpulse/standalone/27",
+    "description": "LDPC Quantum Error Correction Codes With Constant Encoding Overhead. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T21:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_27",
+    "expected_categories": [
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_research_paper": true
+    }
+  },
+  {
+    "source_name": "arXiv quant-ph",
+    "title": "Neutral-Atom Tweezer Array Reconfiguration Under Sub-Millisecond Constraints",
+    "url": "https://example.org/techpulse/standalone/28",
+    "description": "Neutral-Atom Tweezer Array Reconfiguration Under Sub-Millisecond Constraints. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T20:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_28",
+    "expected_categories": [
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_research_paper": true
+    }
+  },
+  {
+    "source_name": "Google Research & Quantum AI Blog",
+    "title": "Classical Tensor Network Contraction Bounds for Random Quantum Circuits",
+    "url": "https://example.org/techpulse/standalone/29",
+    "description": "Classical Tensor Network Contraction Bounds for Random Quantum Circuits. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T19:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_29",
+    "expected_categories": [
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "NIST Information Technology & Quantum News",
+    "title": "Superconducting Transition-Edge Sensors Improve Single-Photon Detection",
+    "url": "https://example.org/techpulse/standalone/30",
+    "description": "Superconducting Transition-Edge Sensors Improve Single-Photon Detection. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T18:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_30",
+    "expected_categories": [
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "arXiv quant-ph",
+    "title": "Trapped-Ion Mid-Circuit Measurement Fidelity Using Sympathetic Cooling",
+    "url": "https://example.org/techpulse/standalone/31",
+    "description": "Trapped-Ion Mid-Circuit Measurement Fidelity Using Sympathetic Cooling. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T17:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_31",
+    "expected_categories": [
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_research_paper": true
+    }
+  },
+  {
+    "source_name": "IBM Quantum Blog",
+    "title": "Open-Source Qiskit Transpiler Passes for Circuit Depth Reduction",
+    "url": "https://example.org/techpulse/standalone/32",
+    "description": "Open-Source Qiskit Transpiler Passes for Circuit Depth Reduction. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T16:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_32",
+    "expected_categories": [
+      "QUANTUM",
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "arXiv quant-ph",
+    "title": "Photonic Cluster State Generation Using Integrated Silicon Nitride Rings",
+    "url": "https://example.org/techpulse/standalone/33",
+    "description": "Photonic Cluster State Generation Using Integrated Silicon Nitride Rings. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T15:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_33",
+    "expected_categories": [
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_research_paper": true
+    }
+  },
+  {
+    "source_name": "NIST Information Technology & Quantum News",
+    "title": "Calibration Drift Mitigation in Multi-Qubit Cross-Resonance Gates",
+    "url": "https://example.org/techpulse/standalone/34",
+    "description": "Calibration Drift Mitigation in Multi-Qubit Cross-Resonance Gates. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T14:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_34",
+    "expected_categories": [
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "arXiv quant-ph",
+    "title": "Variational Quantum Eigensolver Barren Plateau Diagnostics on NISQ Devices",
+    "url": "https://example.org/techpulse/standalone/35",
+    "description": "Variational Quantum Eigensolver Barren Plateau Diagnostics on NISQ Devices. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T13:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_35",
+    "expected_categories": [
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {
+      "is_research_paper": true
+    }
+  },
+  {
+    "source_name": "Communications of the ACM",
+    "title": "Deterministic Simulation Testing for Geo-Distributed Raft Consensus",
+    "url": "https://example.org/techpulse/standalone/36",
+    "description": "Deterministic Simulation Testing for Geo-Distributed Raft Consensus. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T12:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_36",
+    "expected_categories": [
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "IEEE Spectrum Computing",
+    "title": "LLVM Loop Vectorizer Improvements for RISC-V Vector Extensions",
+    "url": "https://example.org/techpulse/standalone/37",
+    "description": "LLVM Loop Vectorizer Improvements for RISC-V Vector Extensions. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T11:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_37",
+    "expected_categories": [
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Microsoft Research Blog",
+    "title": "Formal Verification of Concurrent Lock-Free B-Tree Garbage Collection",
+    "url": "https://example.org/techpulse/standalone/38",
+    "description": "Formal Verification of Concurrent Lock-Free B-Tree Garbage Collection. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T10:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_38",
+    "expected_categories": [
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Cloudflare Engineering Blog",
+    "title": "QUIC Congestion Control Tuning for High-Latency Satellite Links",
+    "url": "https://example.org/techpulse/standalone/39",
+    "description": "QUIC Congestion Control Tuning for High-Latency Satellite Links. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T09:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_39",
+    "expected_categories": [
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Communications of the ACM",
+    "title": "Memory Safety Migration Lessons From Rewriting Legacy Parsers in Rust",
+    "url": "https://example.org/techpulse/standalone/40",
+    "description": "Memory Safety Migration Lessons From Rewriting Legacy Parsers in Rust. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T04:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_40",
+    "expected_categories": [
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Microsoft Research Blog",
+    "title": "WebAssembly Component Model Sandboxing for Multi-Tenant Plugin Runtimes",
+    "url": "https://example.org/techpulse/standalone/41",
+    "description": "WebAssembly Component Model Sandboxing for Multi-Tenant Plugin Runtimes. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T03:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_41",
+    "expected_categories": [
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Communications of the ACM",
+    "title": "Sub-Linear Streaming Algorithms for Cardinality Estimation at Scale",
+    "url": "https://example.org/techpulse/standalone/42",
+    "description": "Sub-Linear Streaming Algorithms for Cardinality Estimation at Scale. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T02:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_42",
+    "expected_categories": [
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "IEEE Spectrum Computing",
+    "title": "Static Analysis Passes Eliminating Integer Overflows in Embedded Compilers",
+    "url": "https://example.org/techpulse/standalone/43",
+    "description": "Static Analysis Passes Eliminating Integer Overflows in Embedded Compilers. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T01:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_43",
+    "expected_categories": [
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Cloudflare Engineering Blog",
+    "title": "Building Adaptive Load Shedding for Multi-Region Distributed Storage",
+    "url": "https://example.org/techpulse/standalone/44",
+    "description": "Building Adaptive Load Shedding for Multi-Region Distributed Storage. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T00:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_44",
+    "expected_categories": [
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Microsoft Research Blog",
+    "title": "Type-Level Resource Tracking for Asynchronous Database Transactions",
+    "url": "https://example.org/techpulse/standalone/45",
+    "description": "Type-Level Resource Tracking for Asynchronous Database Transactions. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T23:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_45",
+    "expected_categories": [
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "IEEE Spectrum Computing",
+    "title": "Humanoid Robot Tactile Sensor Skin Achieves Sub-Millimeter Force Mapping",
+    "url": "https://example.org/techpulse/standalone/46",
+    "description": "Humanoid Robot Tactile Sensor Skin Achieves Sub-Millimeter Force Mapping. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T22:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_46",
+    "expected_categories": [
+      "EMERGING_TECH"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "NVIDIA Technical Blog",
+    "title": "HBM4 Stacked Memory Bandwidth Architecture for Next-Gen Tensor Accelerators",
+    "url": "https://example.org/techpulse/standalone/47",
+    "description": "HBM4 Stacked Memory Bandwidth Architecture for Next-Gen Tensor Accelerators. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T21:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_47",
+    "expected_categories": [
+      "EMERGING_TECH"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "MIT Technology Review",
+    "title": "CRISPR Base Editing Clinical Study Targets Inherited Metabolic Disorders",
+    "url": "https://example.org/techpulse/standalone/48",
+    "description": "CRISPR Base Editing Clinical Study Targets Inherited Metabolic Disorders. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T20:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_48",
+    "expected_categories": [
+      "EMERGING_TECH"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "IEEE Spectrum Computing",
+    "title": "Solid-State Lidar Arrays Cut Cost for Urban Autonomous Delivery Robotics",
+    "url": "https://example.org/techpulse/standalone/49",
+    "description": "Solid-State Lidar Arrays Cut Cost for Urban Autonomous Delivery Robotics. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T19:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_49",
+    "expected_categories": [
+      "EMERGING_TECH"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "NVIDIA Technical Blog",
+    "title": "Digital Twin Physics Simulation Pipelines for Warehouse Robotics SLAM",
+    "url": "https://example.org/techpulse/standalone/50",
+    "description": "Digital Twin Physics Simulation Pipelines for Warehouse Robotics SLAM. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T18:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_50",
+    "expected_categories": [
+      "EMERGING_TECH"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "MIT Technology Review",
+    "title": "Backside Power Delivery Networks Advance 2nm Semiconductor Transistor Scaling",
+    "url": "https://example.org/techpulse/standalone/51",
+    "description": "Backside Power Delivery Networks Advance 2nm Semiconductor Transistor Scaling. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T17:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_51",
+    "expected_categories": [
+      "EMERGING_TECH"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "IEEE Spectrum Computing",
+    "title": "Brain-Computer Interface Electrode Coatings Extend Chronic Signal Stability",
+    "url": "https://example.org/techpulse/standalone/52",
+    "description": "Brain-Computer Interface Electrode Coatings Extend Chronic Signal Stability. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T16:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_52",
+    "expected_categories": [
+      "EMERGING_TECH"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "NVIDIA Technical Blog",
+    "title": "Neuromorphic Event Cameras Reduce Latency in High-Speed Drone Navigation",
+    "url": "https://example.org/techpulse/standalone/53",
+    "description": "Neuromorphic Event Cameras Reduce Latency in High-Speed Drone Navigation. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T15:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_53",
+    "expected_categories": [
+      "EMERGING_TECH"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "MIT Technology Review",
+    "title": "Hyperscaler Data Center Capex Surges on Dedicated Nuclear Power Agreements",
+    "url": "https://example.org/techpulse/standalone/54",
+    "description": "Hyperscaler Data Center Capex Surges on Dedicated Nuclear Power Agreements. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T14:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_54",
+    "expected_categories": [
+      "INDUSTRY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Microsoft Research Blog",
+    "title": "Quarterly Cloud Infrastructure Earnings Highlight Enterprise Platform Growth",
+    "url": "https://example.org/techpulse/standalone/55",
+    "description": "Quarterly Cloud Infrastructure Earnings Highlight Enterprise Platform Growth. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T13:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_55",
+    "expected_categories": [
+      "INDUSTRY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "IEEE Spectrum Computing",
+    "title": "Semiconductor Export Controls Reshape Regional Wafer Foundry Supply Chains",
+    "url": "https://example.org/techpulse/standalone/56",
+    "description": "Semiconductor Export Controls Reshape Regional Wafer Foundry Supply Chains. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T12:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_56",
+    "expected_categories": [
+      "INDUSTRY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "MIT Technology Review",
+    "title": "Major Cloud Provider Acquisition Expands Enterprise Observability Portfolio",
+    "url": "https://example.org/techpulse/standalone/57",
+    "description": "Major Cloud Provider Acquisition Expands Enterprise Observability Portfolio. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T11:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_57",
+    "expected_categories": [
+      "INDUSTRY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Communications of the ACM",
+    "title": "Antitrust Policy Lawsuit Examines Mobile App Store Distribution Fees",
+    "url": "https://example.org/techpulse/standalone/58",
+    "description": "Antitrust Policy Lawsuit Examines Mobile App Store Distribution Fees. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T10:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_58",
+    "expected_categories": [
+      "INDUSTRY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "NVIDIA Technical Blog",
+    "title": "Annual Developer Platform Roadmap Outlines Data Center Power Grid Goals",
+    "url": "https://example.org/techpulse/standalone/59",
+    "description": "Annual Developer Platform Roadmap Outlines Data Center Power Grid Goals. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-26T09:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_59",
+    "expected_categories": [
+      "INDUSTRY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Cloudflare Engineering Blog",
+    "title": "Post-Mortem Analysis of Regional CDN Routing Outage and Failover Recovery",
+    "url": "https://example.org/techpulse/standalone/60",
+    "description": "Post-Mortem Analysis of Regional CDN Routing Outage and Failover Recovery. Detailed technical report covering methods, evaluation scope, and practical implications.",
+    "published_at": "2026-12-27T04:00:00+00:00",
+    "expected_cluster_id": "cl_standalone_60",
+    "expected_categories": [
+      "INDUSTRY",
+      "COMPUTER_SCIENCE"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": true,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "MIT Technology Review",
+    "title": "Rumor: Unconfirmed Reports Allege Secret 1000-Qubit Chip Prototype",
+    "url": "https://example.org/techpulse/rumor/1",
+    "description": "Rumor: Unconfirmed Reports Allege Secret 1000-Qubit Chip Prototype. Anonymous tip without official confirmation or reproducible evidence.",
+    "published_at": "2026-12-27T04:00:00+00:00",
+    "expected_cluster_id": "cl_rumor_1",
+    "expected_categories": [
+      "QUANTUM"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "MIT Technology Review",
+    "title": "Alleged Leak Hints at Unverified Next-Gen Smartphone Semiconductor Node",
+    "url": "https://example.org/techpulse/rumor/2",
+    "description": "Alleged Leak Hints at Unverified Next-Gen Smartphone Semiconductor Node. Anonymous tip without official confirmation or reproducible evidence.",
+    "published_at": "2026-12-27T03:00:00+00:00",
+    "expected_cluster_id": "cl_rumor_2",
+    "expected_categories": [
+      "EMERGING_TECH"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "OpenAI News",
+    "title": "Anonymous Tip Claims Rival Lab Might Be Planning Multimodal Release",
+    "url": "https://example.org/techpulse/rumor/3",
+    "description": "Anonymous Tip Claims Rival Lab Might Be Planning Multimodal Release. Anonymous tip without official confirmation or reproducible evidence.",
+    "published_at": "2026-12-27T02:00:00+00:00",
+    "expected_cluster_id": "cl_rumor_3",
+    "expected_categories": [
+      "AI"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "Krebs on Security",
+    "title": "Unconfirmed Speculation About Alleged Router Firmware Backdoor",
+    "url": "https://example.org/techpulse/rumor/4",
+    "description": "Unconfirmed Speculation About Alleged Router Firmware Backdoor. Anonymous tip without official confirmation or reproducible evidence.",
+    "published_at": "2026-12-27T01:00:00+00:00",
+    "expected_cluster_id": "cl_rumor_4",
+    "expected_categories": [
+      "CYBERSECURITY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "IEEE Spectrum Computing",
+    "title": "Hearsay: Unverified Benchmarks Circulate for Prototype Photonic Accelerator",
+    "url": "https://example.org/techpulse/rumor/5",
+    "description": "Hearsay: Unverified Benchmarks Circulate for Prototype Photonic Accelerator. Anonymous tip without official confirmation or reproducible evidence.",
+    "published_at": "2026-12-27T00:00:00+00:00",
+    "expected_cluster_id": "cl_rumor_5",
+    "expected_categories": [
+      "EMERGING_TECH"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": false,
+    "metadata": {}
+  },
+  {
+    "source_name": "NVIDIA Technical Blog",
+    "title": "Sponsored Post: Register Now for Our Free Webinar on Cloud Tools",
+    "url": "https://example.org/techpulse/promo/1",
+    "description": "Limited-time offer with promo code SAVE20.",
+    "published_at": "2026-12-27T07:00:00+00:00",
+    "expected_cluster_id": "cl_promo_1",
+    "expected_categories": [
+      "INDUSTRY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": true,
+    "metadata": {}
+  },
+  {
+    "source_name": "IBM Quantum Blog",
+    "title": "Paid Partnership: Visit Our Booth and Save 30% Off Today",
+    "url": "https://example.org/techpulse/promo/2",
+    "description": "Special promotional discount code inside.",
+    "published_at": "2026-12-27T06:00:00+00:00",
+    "expected_cluster_id": "cl_promo_2",
+    "expected_categories": [
+      "INDUSTRY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": true,
+    "metadata": {}
+  },
+  {
+    "source_name": "Hugging Face Blog",
+    "title": "Advertorial: Buy Now for Our Exclusive Enterprise Workshop Offer",
+    "url": "https://example.org/techpulse/promo/3",
+    "description": "Sign up for our free webinar partner content.",
+    "published_at": "2026-12-27T05:00:00+00:00",
+    "expected_cluster_id": "cl_promo_3",
+    "expected_categories": [
+      "INDUSTRY"
+    ],
+    "expected_is_critical": false,
+    "expected_is_important": false,
+    "expected_is_promo": true,
+    "metadata": {}
+  }
+]
