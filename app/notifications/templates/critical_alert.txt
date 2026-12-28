@@ -1,0 +1,15 @@
+TECHPULSE | CRITICAL ALERT
+{title}
+Category: {category} | Priority: {priority} | Verification: {verification}
+
+WHAT HAPPENED
+{what_happened}
+
+WHY IT MATTERS
+{why_it_matters}
+
+WHAT TO WATCH
+{what_to_watch}
+
+Sources: {sources}
+Open full analysis: {dashboard_link}

@@ -1,0 +1,15 @@
+TECHPULSE — DAILY INTELLIGENCE
+Date: {date}
+
+{category_counts}
+
+TODAY'S TOP DEVELOPMENTS
+{developments_block}
+
+TODAY'S RESEARCH PICK
+{research_pick}
+
+WATCHLIST
+{watchlist_block}
+
+Read complete briefing: {dashboard_link}
