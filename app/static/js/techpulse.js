@@ -347,3 +347,68 @@ async function testSourceConnection(sourceId, btn) {
     }
   }
 }
+
+// --- V4 Search, Watchlist & Synthesis JS helpers ---
+
+async function reindexSearch(btn) {
+  if (btn) { btn.disabled = true; btn.textContent = "Reindexing…"; }
+  try {
+    const resp = await fetch("/api/search/reindex", { method: "POST" });
+    const data = await resp.json();
+    alert(`FTS5 index rebuilt: ${data.indexed} event(s) indexed.`);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Rebuild FTS5 Index"; }
+  }
+}
+
+async function evaluateWatchlists(btn) {
+  if (btn) { btn.disabled = true; btn.textContent = "Scanning…"; }
+  try {
+    const resp = await fetch("/api/watchlists/evaluate", { method: "POST" });
+    const data = await resp.json();
+    alert(`Evaluated ${data.rules_evaluated} rule(s) across ${data.events_scanned} event(s): +${data.new_matches} new match(es).`);
+    location.reload();
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Evaluate All Rules"; }
+  }
+}
+
+async function toggleWatchRule(ruleId, btn) {
+  const resp = await fetch(`/api/watchlists/${ruleId}/toggle`, { method: "POST" });
+  if (resp.ok) {
+    const data = await resp.json();
+    const en = data.rule.enabled;
+    btn.textContent = en ? "Enabled" : "Disabled";
+    btn.className = en ? "btn btn-sm btn-outline-success py-0 px-2" : "btn btn-sm btn-outline-secondary py-0 px-2";
+  }
+}
+
+async function deleteWatchRule(ruleId) {
+  if (!confirm("Delete this watch rule and its matches?")) return;
+  const resp = await fetch(`/api/watchlists/${ruleId}`, { method: "DELETE" });
+  if (resp.ok) location.reload();
+}
+
+async function createWatchRuleSubmit(ev) {
+  ev.preventDefault();
+  const form = ev.target;
+  const payload = {
+    name: form.name.value.trim(),
+    keywords: form.keywords.value.trim(),
+    match_mode: form.match_mode.value,
+    domains: form.domains.value.trim(),
+    min_score: Number(form.min_score.value || 0),
+    notify_on_match: form.notify_on_match.checked,
+  };
+  const resp = await fetch("/api/watchlists", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await resp.json();
+  if (resp.ok) {
+    location.reload();
+  } else {
+    alert(data.error || "Could not create rule.");
+  }
+}

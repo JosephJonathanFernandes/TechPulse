@@ -14,6 +14,7 @@ from app.models.notification import AuditLog, DeliveryLog, Notification
 from app.models.source import CollectionRun, Source
 from app.models.summary import Summary
 from app.models.user import SavedEvent, User, UserInterest, UserPreference
+from app.models.watchlist import WatchMatch, WatchRule
 
 __all__ = [
     "Alert",
@@ -39,4 +40,6 @@ __all__ = [
     "UserFeedback",
     "UserInterest",
     "UserPreference",
+    "WatchMatch",
+    "WatchRule",
 ]

@@ -643,3 +643,157 @@ def test_source_connection_api(source_id: int):
                 "error": str(exc)[:300],
             }
         ), 200
+
+
+# --- V4 FTS5 Search, Watchlists & Strategic Synthesis API ---
+
+
+@api_bp.route("/search")
+def search_api():
+    from app.intelligence.search_engine import search_events_fts
+
+    q = (request.args.get("q") or "").strip()
+    category = request.args.get("category")
+    priority = request.args.get("priority")
+    limit = min(request.args.get("limit", type=int) or 30, 100)
+    data = search_events_fts(q, category=category, priority=priority, limit=limit)
+    return jsonify(
+        {
+            "query": data["query"],
+            "engine": data["engine"],
+            "count": data["count"],
+            "results": [
+                {
+                    "event": r["event_dict"],
+                    "bm25_score": r["bm25_score"],
+                    "snippet": r["snippet"],
+                }
+                for r in data["results"]
+            ],
+        }
+    )
+
+
+@api_bp.route("/search/reindex", methods=["POST"])
+def search_reindex_api():
+    from app.intelligence.search_engine import rebuild_fts_index
+
+    return jsonify(rebuild_fts_index())
+
+
+@api_bp.route("/watchlists", methods=["GET", "POST"])
+def watchlists_api():
+    import json
+
+    from app.intelligence.watchlist_engine import evaluate_all_watchlists
+    from app.models import WatchMatch, WatchRule
+
+    if request.method == "POST":
+        body = request.get_json(silent=True) or {}
+        name = (body.get("name") or "").strip()
+        raw_kw = body.get("keywords") or []
+        if isinstance(raw_kw, str):
+            keywords = [k.strip() for k in raw_kw.split(",") if k.strip()]
+        else:
+            keywords = [str(k).strip() for k in raw_kw if str(k).strip()]
+        if not name or not keywords:
+            return jsonify({"error": "name and non-empty keywords are required"}), 400
+        if WatchRule.query.filter_by(name=name).first():
+            return jsonify({"error": "Watch rule with this name already exists"}), 409
+
+        raw_doms = body.get("domains") or []
+        if isinstance(raw_doms, str):
+            domains = [d.strip().upper() for d in raw_doms.split(",") if d.strip()]
+        else:
+            domains = [str(d).strip().upper() for d in raw_doms if str(d).strip()]
+
+        mode = (body.get("match_mode") or "any").strip().lower()
+        if mode not in {"any", "all"}:
+            mode = "any"
+
+        rule = WatchRule(
+            name=name,
+            keywords_json=json.dumps(keywords),
+            match_mode=mode,
+            domains_json=json.dumps(domains),
+            min_score=float(body.get("min_score") or 0.0),
+            notify_on_match=bool(body.get("notify_on_match", False)),
+            enabled=True,
+        )
+        db.session.add(rule)
+        db.session.commit()
+        evaluate_all_watchlists()
+        return jsonify({"rule": rule.to_dict()}), 201
+
+    rules = WatchRule.query.order_by(WatchRule.created_at.desc()).all()
+    matches = WatchMatch.query.order_by(WatchMatch.matched_at.desc()).limit(30).all()
+    return jsonify(
+        {
+            "rules": [r.to_dict() for r in rules],
+            "recent_matches": [m.to_dict() for m in matches],
+        }
+    )
+
+
+@api_bp.route("/watchlists/<int:rule_id>/toggle", methods=["POST"])
+def toggle_watchlist_api(rule_id: int):
+    from app.models import WatchRule
+
+    rule = db.session.get(WatchRule, rule_id)
+    if not rule:
+        return jsonify({"error": "Watch rule not found"}), 404
+    rule.enabled = not rule.enabled
+    db.session.commit()
+    return jsonify({"rule": rule.to_dict()})
+
+
+@api_bp.route("/watchlists/<int:rule_id>", methods=["DELETE"])
+def delete_watchlist_api(rule_id: int):
+    from app.models import WatchRule
+
+    rule = db.session.get(WatchRule, rule_id)
+    if not rule:
+        return jsonify({"error": "Watch rule not found"}), 404
+    db.session.delete(rule)
+    db.session.commit()
+    return jsonify({"deleted": rule_id})
+
+
+@api_bp.route("/watchlists/evaluate", methods=["POST"])
+def evaluate_watchlists_api():
+    from app.intelligence.watchlist_engine import evaluate_all_watchlists
+
+    return jsonify(evaluate_all_watchlists())
+
+
+@api_bp.route("/synthesis")
+def synthesis_api():
+    from app.intelligence.synthesizer import build_strategic_synthesis
+
+    hours = request.args.get("hours", type=int) or 168
+    synth = build_strategic_synthesis(
+        window_hours=hours,
+        dashboard_base_url=current_app.config.get("DASHBOARD_BASE_URL", "http://127.0.0.1:5000"),
+    )
+    return jsonify({k: v for k, v in synth.items() if k != "immediate_action_events"})
+
+
+@api_bp.route("/export/synthesis.md")
+def export_synthesis_md_api():
+    from app.intelligence.synthesizer import (
+        build_strategic_synthesis,
+        format_synthesis_markdown,
+    )
+
+    hours = request.args.get("hours", type=int) or 168
+    synth = build_strategic_synthesis(
+        window_hours=hours,
+        dashboard_base_url=current_app.config.get("DASHBOARD_BASE_URL", "http://127.0.0.1:5000"),
+    )
+    md_body = format_synthesis_markdown(synth)
+    return Response(
+        md_body,
+        status=200,
+        mimetype="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="techpulse_synthesis.md"'},
+    )

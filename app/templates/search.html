@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}BM25 Search — TechPulse{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0">Full-Text Search (SQLite FTS5 / BM25)</h4>
+    <div class="small" style="color: var(--tp-text-muted);">Porter-stemmed BM25 ranking across titles, descriptions, summaries, entities, and tags</div>
+  </div>
+  <button class="btn btn-sm btn-outline-info" onclick="reindexSearch(this)">Rebuild FTS5 Index</button>
+</div>
+
+<form method="get" class="tp-card mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-6">
+      <label class="form-label small text-secondary mb-1">Query (supports CVEs, exact "phrases", keywords)</label>
+      <input type="search" name="q" value="{{ query }}" class="form-control form-control-sm form-control-tp" placeholder='e.g. CVE-2026-41102 or "surface code"'>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small text-secondary mb-1">Domain</label>
+      <select name="category" class="form-select form-select-sm form-select-tp">
+        <option value="ALL" {{ 'selected' if category == 'ALL' }}>All Domains</option>
+        {% for c in ['AI', 'CYBERSECURITY', 'QUANTUM', 'COMPUTER_SCIENCE', 'EMERGING_TECH', 'INDUSTRY'] %}
+          <option value="{{ c }}" {{ 'selected' if category == c }}>{{ c|cat_label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-secondary mb-1">Priority</label>
+      <select name="priority" class="form-select form-select-sm form-select-tp">
+        <option value="all" {{ 'selected' if priority == 'all' }}>All</option>
+        {% for p in ['critical', 'important', 'moderate', 'low'] %}
+          <option value="{{ p }}" {{ 'selected' if priority == p }}>{{ p|title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-1">
+      <button type="submit" class="btn btn-sm btn-primary w-100">Search</button>
+    </div>
+  </div>
+</form>
+
+{% if query %}
+<div class="d-flex justify-content-between align-items-center mb-2 small text-secondary">
+  <span><strong>{{ search_data.count }}</strong> result(s) for <code>{{ query }}</code></span>
+  <span>Engine: <code>{{ search_data.engine }}</code></span>
+</div>
+
+{% for r in search_data.results %}
+  {% set ev = r.event %}
+  <div class="tp-event-row" onclick="openEventDrawer({{ ev.id }})">
+    <div class="d-flex align-items-start gap-3">
+      <div class="tp-event-score {{ ev.priority }}">{{ "%.0f"|format(ev.latest_score) }}</div>
+      <div class="flex-grow-1">
+        <div class="d-flex flex-wrap gap-1 align-items-center mb-1">
+          <span class="tp-badge tp-badge-{{ ev.priority }}">{{ ev.priority }}</span>
+          <span class="tp-badge tp-badge-cat">{{ ev.primary_category|cat_label }}</span>
+          <span class="tp-tag-chip text-info">BM25 {{ r.bm25_score }}</span>
+          <span class="ms-auto small" style="color: var(--tp-text-dim);">{{ ev.last_seen_at|timeago }}</span>
+        </div>
+        <div class="fw-semibold mb-1">
+          <a href="{{ url_for('events.event_detail', event_id=ev.id) }}" class="text-light" onclick="event.stopPropagation();">{{ ev.title }}</a>
+        </div>
+        <div class="small" style="color: var(--tp-text-muted);">
+          {{ r.snippet|replace('[HL]', '<mark style="background:rgba(79,140,255,0.28);color:#fff;padding:0 3px;border-radius:3px;">')|replace('[/HL]', '</mark>')|safe }}
+        </div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="tp-card small text-secondary">No matching events found for <code>{{ query }}</code>.</div>
+{% endfor %}
+{% else %}
+<div class="tp-card small text-secondary">
+  Try searching for <code>CVE-2026-41102</code>, <code>"surface code"</code>, <code>eBPF</code>, <code>Reasoner-2</code>, or <code>ML-KEM</code>.
+</div>
+{% endif %}
+{% endblock %}

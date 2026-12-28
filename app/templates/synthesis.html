@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Strategic Synthesis — TechPulse{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0">Executive Intelligence Synthesis</h4>
+    <div class="small" style="color: var(--tp-text-muted);">Deterministic multi-event synthesis with full primary-source evidence trail</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/api/export/synthesis.md?hours={{ window_hours }}" class="btn btn-sm btn-outline-info">Download Synthesis .md</a>
+  </div>
+</div>
+
+<!-- Posture Hero -->
+<div class="tp-brief-hero mb-3">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+    <span class="tp-badge {{ 'tp-badge-critical' if synth.posture == 'ELEVATED' else 'tp-badge-confirmed' }}">Posture: {{ synth.posture }}</span>
+    <span class="small text-secondary">Window: last {{ window_hours }}h</span>
+  </div>
+  <h5 class="fw-bold mb-0">{{ synth.headline }}</h5>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8 d-flex flex-column gap-3">
+    <!-- Immediate Action Items -->
+    <div class="tp-card">
+      <div class="tp-card-header"><h6 class="tp-card-title">1. Immediate Action Items</h6></div>
+      {% for ev in synth.immediate_actions %}
+        <div class="py-2 border-bottom border-secondary-subtle">
+          <div class="d-flex gap-1 align-items-center mb-1">
+            <span class="tp-badge tp-badge-critical">Critical</span>
+            <span class="tp-badge tp-badge-cat">{{ ev.primary_category|cat_label }}</span>
+            <span class="tp-tag-chip text-info">{{ ev.latest_score }}/100</span>
+          </div>
+          <a href="{{ url_for('events.event_detail', event_id=ev.id) }}" class="fw-semibold text-light">{{ ev.title }}</a>
+        </div>
+      {% else %}
+        <div class="small text-secondary">No confirmed critical action items in this window.</div>
+      {% endfor %}
+    </div>
+
+    <!-- Domain Thematic Posture -->
+    <div class="tp-card">
+      <div class="tp-card-header"><h6 class="tp-card-title">2. Domain Thematic Posture</h6></div>
+      <div class="row g-2">
+        {% for ds in synth.domain_summaries %}
+        <div class="col-md-6">
+          <div class="p-2 rounded border border-secondary-subtle h-100 small">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="tp-badge tp-badge-cat">{{ ds.domain|cat_label }}</span>
+              <span class="text-secondary">{{ ds.event_count }} ev · avg {{ ds.avg_score }}</span>
+            </div>
+            <div class="mb-1">
+              <a href="{{ url_for('events.event_detail', event_id=ds.lead_event.id) }}" class="text-light fw-semibold">{{ ds.lead_event.title[:70] }}</a>
+            </div>
+            <div class="d-flex flex-wrap gap-1">
+              {% for t in ds.top_tags[:4] %}<span class="tp-tag-chip">{{ t }}</span>{% endfor %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Evidence Trail -->
+    <div class="tp-card">
+      <div class="tp-card-header"><h6 class="tp-card-title">3. Primary Source Evidence Trail ({{ synth.evidence_trail|length }})</h6></div>
+      <ul class="small ps-3 mb-0">
+        {% for ref in synth.evidence_trail %}
+          <li class="mb-1">
+            <a href="{{ ref.url }}" target="_blank" rel="noopener">{{ ref.title }}</a>
+            <span class="text-secondary"> · {{ ref.source }} (<a href="{{ url_for('events.event_detail', event_id=ref.event_id) }}">Event #{{ ref.event_id }}</a>)</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-4 d-flex flex-column gap-3">
+    <div class="tp-card">
+      <div class="tp-card-header"><h6 class="tp-card-title">Cross-Domain Bridges</h6></div>
+      {% for b in synth.cross_domain_bridges %}
+        <div class="small mb-2 pb-2 border-bottom border-secondary-subtle">
+          <span class="tp-badge tp-badge-important">{{ b.source_category }} ↔ {{ b.target_category }}</span>
+          <div class="mt-1" style="color: var(--tp-text-muted);">{{ b.explanation }}</div>
+        </div>
+      {% else %}
+        <div class="small text-secondary">No cross-domain bridges yet.</div>
+      {% endfor %}
+    </div>
+
+    <div class="tp-card">
+      <div class="tp-card-header"><h6 class="tp-card-title">Watchlist Triggers</h6></div>
+      {% for w in synth.watchlist_hits %}
+        <div class="small mb-2 pb-2 border-bottom border-secondary-subtle">
+          <span class="fw-semibold text-info">{{ w.rule_name }}</span>
+          <div><a href="{{ url_for('events.event_detail', event_id=w.event_id) }}" class="text-light">{{ w.event_title[:65] }}</a></div>
+        </div>
+      {% else %}
+        <div class="small text-secondary">No recent watchlist hits.</div>
+      {% endfor %}
+    </div>
+
+    <div class="tp-card">
+      <div class="tp-card-header"><h6 class="tp-card-title">Research Frontier</h6></div>
+      {% for p in synth.research_frontier %}
+        <div class="small mb-2 pb-2 border-bottom border-secondary-subtle">
+          <a href="{{ url_for('events.event_detail', event_id=p.event_id) }}" class="text-light fw-semibold">{{ p.title[:68] }}</a>
+          <div style="color: var(--tp-text-dim);">Impact {{ p.impact_score }} · Citations {{ p.citation_count }}</div>
+        </div>
+      {% else %}
+        <div class="small text-secondary">No indexed research papers yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

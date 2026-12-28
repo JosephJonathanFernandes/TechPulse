@@ -310,3 +310,63 @@ def briefings_page():
         weekly=weekly,
         delivery_logs=delivery_logs,
     )
+
+
+@dashboard_bp.route("/search")
+def search_page():
+    from app.intelligence.search_engine import search_events_fts
+
+    query = (request.args.get("q") or "").strip()
+    category = (request.args.get("category") or "ALL").strip().upper()
+    priority = (request.args.get("priority") or "all").strip().lower()
+    results_payload = (
+        search_events_fts(
+            query=query,
+            category=None if category == "ALL" else category,
+            priority=None if priority == "all" else priority,
+            limit=40,
+        )
+        if query
+        else {"query": "", "engine": "fts5", "count": 0, "results": []}
+    )
+    return render_template(
+        "search.html",
+        active_page="search",
+        query=query,
+        category=category,
+        priority=priority,
+        search_data=results_payload,
+    )
+
+
+@dashboard_bp.route("/watchlists")
+def watchlists_page():
+    from app.models import WatchMatch, WatchRule
+
+    rules = WatchRule.query.order_by(WatchRule.created_at.desc()).all()
+    recent_matches = (
+        WatchMatch.query.order_by(WatchMatch.matched_at.desc()).limit(40).all()
+    )
+    return render_template(
+        "watchlists.html",
+        active_page="watchlists",
+        rules=rules,
+        recent_matches=recent_matches,
+    )
+
+
+@dashboard_bp.route("/synthesis")
+def synthesis_page():
+    from app.intelligence.synthesizer import build_strategic_synthesis
+
+    window_hours = request.args.get("hours", type=int) or 168
+    synth = build_strategic_synthesis(
+        window_hours=window_hours,
+        dashboard_base_url=current_app.config.get("DASHBOARD_BASE_URL", "http://127.0.0.1:5000"),
+    )
+    return render_template(
+        "synthesis.html",
+        active_page="synthesis",
+        synth=synth,
+        window_hours=window_hours,
+    )

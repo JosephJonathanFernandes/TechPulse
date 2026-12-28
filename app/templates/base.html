@@ -49,6 +49,12 @@
       <a href="{{ url_for('dashboard.trends_page') }}" class="tp-nav-link {{ 'active' if active_page == 'trends' }}">
         <span>Trends</span>
       </a>
+      <a href="{{ url_for('dashboard.synthesis_page') }}" class="tp-nav-link {{ 'active' if active_page == 'synthesis' }}">
+        <span>Synthesis</span>
+      </a>
+      <a href="{{ url_for('dashboard.watchlists_page') }}" class="tp-nav-link {{ 'active' if active_page == 'watchlists' }}">
+        <span>Watchlists</span>
+      </a>
       <a href="{{ url_for('dashboard.graph_page') }}" class="tp-nav-link {{ 'active' if active_page == 'graph' }}">
         <span>Intelligence Graph</span>
       </a>
@@ -86,8 +92,8 @@
     <!-- Main Column -->
     <div class="tp-main">
       <header class="tp-topbar">
-        <form class="tp-search-form" action="{{ url_for('dashboard.overview') }}" method="get">
-          <input class="tp-search-input" type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search events, CVEs, models, research…">
+        <form class="tp-search-form" action="{{ url_for('dashboard.search_page') }}" method="get">
+          <input class="tp-search-input" type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="BM25 search events, CVEs, entities, papers…">
         </form>
         <div class="d-flex align-items-center gap-2">
           <span class="tp-status-pill ok">{{ nav_total_events }} Events</span>

@@ -226,6 +226,16 @@ def process_article_into_event(
     except Exception as exc:
         logger.warning("V2 enrichment skipped for event #%s: %s", matched_event.id, exc)
 
+    # Lightweight V4 search index & watchlist rule matching
+    try:
+        from app.intelligence.search_engine import index_event
+        from app.intelligence.watchlist_engine import evaluate_event_against_rules
+
+        index_event(matched_event)
+        evaluate_event_against_rules(matched_event)
+    except Exception as exc:
+        logger.warning("V4 indexing/watchlist skipped for event #%s: %s", matched_event.id, exc)
+
     return matched_event, is_new
 
 
