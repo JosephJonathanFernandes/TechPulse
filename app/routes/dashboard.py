@@ -287,3 +287,26 @@ def study_page():
         papers=papers,
         citation_enabled=current_app.config.get("CITATION_ENRICHMENT_ENABLED", False),
     )
+
+
+@dashboard_bp.route("/briefings")
+def briefings_page():
+    from app.models import DeliveryLog
+    from app.services.export_service import export_daily_digest_markdown
+
+    tz_name = current_app.config.get("TIMEZONE", "Asia/Kolkata")
+    base_url = current_app.config.get("DASHBOARD_BASE_URL", "http://127.0.0.1:5000")
+    digest = build_daily_digest(tz_name=tz_name, dashboard_base_url=base_url)
+    digest_md = export_daily_digest_markdown(tz_name=tz_name, dashboard_base_url=base_url)
+    weekly = build_weekly_report()
+    delivery_logs = (
+        DeliveryLog.query.order_by(DeliveryLog.sent_at.desc()).limit(25).all()
+    )
+    return render_template(
+        "briefings.html",
+        active_page="briefings",
+        digest=digest,
+        digest_md=digest_md,
+        weekly=weekly,
+        delivery_logs=delivery_logs,
+    )

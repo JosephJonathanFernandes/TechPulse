@@ -525,3 +525,121 @@ def event_connections_api(event_id: int):
             ],
         }
     )
+
+
+# --- V3 Export & Live Source Connection Tester ---
+
+
+@api_bp.route("/export/events.csv")
+def export_events_csv_api():
+    from app.services.export_service import export_events_csv
+
+    category = request.args.get("category")
+    priority = request.args.get("priority")
+    events = query_events(category=category, priority=priority, limit=500)
+    csv_body = export_events_csv(events)
+    return Response(
+        csv_body,
+        status=200,
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="techpulse_events.csv"'},
+    )
+
+
+@api_bp.route("/export/events.json")
+def export_events_json_api():
+    import json
+
+    from app.services.export_service import export_events_json
+
+    category = request.args.get("category")
+    priority = request.args.get("priority")
+    events = query_events(category=category, priority=priority, limit=500)
+    payload = export_events_json(events)
+    return Response(
+        json.dumps(payload, indent=2),
+        status=200,
+        mimetype="application/json",
+        headers={"Content-Disposition": 'attachment; filename="techpulse_events.json"'},
+    )
+
+
+@api_bp.route("/export/digest.md")
+def export_digest_md_api():
+    from app.services.export_service import export_daily_digest_markdown
+
+    md_body = export_daily_digest_markdown(
+        tz_name=current_app.config.get("TIMEZONE", "Asia/Kolkata"),
+        dashboard_base_url=current_app.config.get("DASHBOARD_BASE_URL", "http://127.0.0.1:5000"),
+    )
+    return Response(
+        md_body,
+        status=200,
+        mimetype="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="techpulse_daily_digest.md"'},
+    )
+
+
+@api_bp.route("/export/weekly.md")
+def export_weekly_md_api():
+    from app.services.export_service import export_weekly_report_markdown
+
+    md_body = export_weekly_report_markdown()
+    return Response(
+        md_body,
+        status=200,
+        mimetype="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="techpulse_weekly_report.md"'},
+    )
+
+
+@api_bp.route("/sources/<int:source_id>/test", methods=["POST"])
+def test_source_connection_api(source_id: int):
+    """Dry-run fetch a source adapter without writing articles or CollectionRuns to SQLite."""
+    import time
+
+    from app.collectors.base import PoliteHttpClient
+    from app.collectors.collector_manager import CollectorManager
+
+    src = db.session.get(Source, source_id)
+    if not src:
+        return jsonify({"error": "Source not found"}), 404
+
+    http_client = PoliteHttpClient(
+        user_agent=current_app.config.get("USER_AGENT", "TechPulse/1.0"),
+        timeout=min(current_app.config.get("REQUEST_TIMEOUT_SECONDS", 15), 10),
+        respect_robots=current_app.config.get("RESPECT_ROBOTS_TXT", True),
+    )
+    mgr = CollectorManager(http_client=http_client)
+    t0 = time.monotonic()
+    try:
+        adapter = mgr.get_adapter(src.adapter_type)
+        items = adapter.fetch(src)
+        latency_ms = round((time.monotonic() - t0) * 1000.0, 1)
+        # Ensure we do not persist ETag/Last-Modified side effects from dry-run
+        db.session.rollback()
+        return jsonify(
+            {
+                "ok": True,
+                "source_id": src.id,
+                "source_name": src.name,
+                "latency_ms": latency_ms,
+                "articles_found": len(items),
+                "sample_titles": [it.title for it in items[:3]],
+                "error": None,
+            }
+        )
+    except Exception as exc:
+        latency_ms = round((time.monotonic() - t0) * 1000.0, 1)
+        db.session.rollback()
+        return jsonify(
+            {
+                "ok": False,
+                "source_id": src.id,
+                "source_name": src.name,
+                "latency_ms": latency_ms,
+                "articles_found": 0,
+                "sample_titles": [],
+                "error": str(exc)[:300],
+            }
+        ), 200

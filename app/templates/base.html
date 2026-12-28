@@ -27,6 +27,9 @@
       <a href="{{ url_for('news.news_feed') }}" class="tp-nav-link {{ 'active' if active_page == 'news' }}">
         <span>News Feed</span>
       </a>
+      <a href="{{ url_for('dashboard.briefings_page') }}" class="tp-nav-link {{ 'active' if active_page == 'briefings' }}">
+        <span>Briefings</span>
+      </a>
 
       <div class="tp-nav-section">Intelligence Domains</div>
       <a href="{{ url_for('dashboard.ai_page') }}" class="tp-nav-link {{ 'active' if active_page == 'ai' }}">

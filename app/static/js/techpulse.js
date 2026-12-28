@@ -323,3 +323,27 @@ async function enrichPaper(paperId, btn) {
     }
   }
 }
+
+async function testSourceConnection(sourceId, btn) {
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Testing…";
+  }
+  try {
+    const resp = await fetch(`/api/sources/${sourceId}/test`, { method: "POST" });
+    const data = await resp.json();
+    if (data.ok) {
+      const sample = (data.sample_titles || []).map(t => `• ${t}`).join("\n");
+      alert(`OK (${data.latency_ms} ms) — found ${data.articles_found} item(s).\n${sample}`);
+    } else {
+      alert(`Failed (${data.latency_ms} ms): ${data.error || "Unknown error"}`);
+    }
+  } catch (err) {
+    alert(`Request error: ${err.message}`);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Test";
+    }
+  }
+}

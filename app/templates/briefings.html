@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Briefings & Exports — TechPulse{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0">Briefings &amp; Data Exports</h4>
+    <div class="small" style="color: var(--tp-text-muted);">Download Markdown briefings, CSV/JSON event archives, and inspect delivery logs</div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/api/export/digest.md" class="btn btn-sm btn-outline-info">Daily Digest .md</a>
+    <a href="/api/export/weekly.md" class="btn btn-sm btn-outline-info">Weekly Report .md</a>
+    <a href="/api/export/events.csv" class="btn btn-sm btn-outline-light">Events .csv</a>
+    <a href="/api/export/events.json" class="btn btn-sm btn-outline-light">Events .json</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Digest Date</div><div class="tp-kpi-value text-light fs-4">{{ digest.date }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Top Developments</div><div class="tp-kpi-value" style="color: #8ab7ff;">{{ digest.top_developments|length }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Weekly Events</div><div class="tp-kpi-value" style="color: var(--tp-success);">{{ weekly.total_events }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Deliveries Logged</div><div class="tp-kpi-value" style="color: var(--tp-important);">{{ delivery_logs|length }}</div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="tp-card mb-3">
+      <div class="tp-card-header">
+        <h6 class="tp-card-title">Daily Briefing Preview (Markdown)</h6>
+        <a href="/api/export/digest.md" class="small">Download .md ›</a>
+      </div>
+      <pre class="small mb-0 p-3 rounded" style="background: var(--tp-bg); color: var(--tp-text); white-space: pre-wrap; max-height: 460px; overflow-y: auto;">{{ digest_md }}</pre>
+    </div>
+  </div>
+
+  <div class="col-lg-5 d-flex flex-column gap-3">
+    <div class="tp-card">
+      <div class="tp-card-header">
+        <h6 class="tp-card-title">Weekly Summary ({{ weekly.window_start }} → {{ weekly.window_end }})</h6>
+        <a href="/api/export/weekly.md" class="small">Download .md ›</a>
+      </div>
+      <div class="d-flex flex-wrap gap-1 mb-2">
+        {% for cat, cnt in weekly.by_category.items() %}
+          <span class="tp-tag-chip">{{ cat|cat_label }}: <strong class="text-info">{{ cnt }}</strong></span>
+        {% endfor %}
+      </div>
+      <div class="small" style="color: var(--tp-text-muted);">
+        {{ weekly.total_articles }} article(s) consolidated into {{ weekly.total_events }} active event(s).
+      </div>
+    </div>
+
+    <div class="tp-card p-0 overflow-hidden">
+      <div class="tp-card-header px-3 pt-3 pb-2 mb-0">
+        <h6 class="tp-card-title">Recent Delivery Logs</h6>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-dark-tp mb-0 small">
+          <thead><tr><th class="ps-3">Notif</th><th>Channel</th><th>Status</th><th class="pe-3">Time</th></tr></thead>
+          <tbody>
+            {% for log in delivery_logs %}
+            <tr>
+              <td class="ps-3">#{{ log.notification_id }}</td>
+              <td>{{ log.channel }}</td>
+              <td><span class="tp-badge {{ 'tp-badge-confirmed' if log.status in ['sent','delivered','read','test_logged'] else 'tp-badge-critical' }}">{{ log.status }}</span></td>
+              <td class="pe-3 text-secondary">{{ log.sent_at|timeago }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-secondary py-3">No deliveries logged yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
