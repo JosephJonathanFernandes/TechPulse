@@ -24,6 +24,7 @@ python -m venv .venv
 # Operations & Verification
 .\.venv\Scripts\python.exe scripts\run_collection.py
 .\.venv\Scripts\python.exe scripts\run_v2_analysis.py
+.\.venv\Scripts\python.exe scripts\run_v4_reindex.py
 .\.venv\Scripts\python.exe scripts\generate_digest.py --dry-run
 .\.venv\Scripts\python.exe scripts\backup_db.py
 .\.venv\Scripts\pytest.exe -v

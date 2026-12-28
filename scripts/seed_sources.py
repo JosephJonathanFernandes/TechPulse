@@ -364,11 +364,57 @@ def seed_all() -> dict[str, int]:
                     UserInterest(user_id=user.id, tag_id=tag.id, weight=weight)
                 )
 
+    import json
+    from app.models import WatchRule
+
+    default_watchlists = [
+        {
+            "name": "Perimeter Zero-Days & KEV",
+            "keywords": ["CVE-", "CISA KEV", "zero-day", "actively exploited", "RCE"],
+            "match_mode": "any",
+            "domains": ["CYBERSECURITY"],
+            "min_score": 70.0,
+            "notify_on_match": False,
+        },
+        {
+            "name": "Quantum Error Correction & PQC",
+            "keywords": ["error correction", "logical qubit", "surface code", "ML-KEM", "ML-DSA", "post-quantum"],
+            "match_mode": "any",
+            "domains": ["QUANTUM", "CYBERSECURITY"],
+            "min_score": 60.0,
+            "notify_on_match": False,
+        },
+        {
+            "name": "Frontier Reasoning & Agents",
+            "keywords": ["mixture-of-experts", "reasoning", "ai agent", "capability token", "kv-cache"],
+            "match_mode": "any",
+            "domains": ["AI", "COMPUTER_SCIENCE"],
+            "min_score": 60.0,
+            "notify_on_match": False,
+        },
+    ]
+    created_watchlists = 0
+    for wl in default_watchlists:
+        if not WatchRule.query.filter_by(name=wl["name"]).first():
+            db.session.add(
+                WatchRule(
+                    name=wl["name"],
+                    keywords_json=json.dumps(wl["keywords"]),
+                    match_mode=wl["match_mode"],
+                    domains_json=json.dumps(wl["domains"]),
+                    min_score=wl["min_score"],
+                    notify_on_match=wl["notify_on_match"],
+                    enabled=True,
+                )
+            )
+            created_watchlists += 1
+
     db.session.commit()
     return {
         "created_tags": created_tags,
         "created_sources": created_sources,
         "created_user": created_user,
+        "created_watchlists": created_watchlists,
         "total_sources": Source.query.count(),
         "total_tags": Tag.query.count(),
     }

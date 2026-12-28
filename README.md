@@ -38,6 +38,7 @@ cd c:\Users\Joseph\Desktop\projects\techpulse
 | `.\.venv\Scripts\python.exe scripts\seed_demo_data.py` | Populate realistic offline events & verified summaries through the real pipeline |
 | `.\.venv\Scripts\python.exe scripts\run_collection.py` | Execute a collection + classification + clustering + scoring cycle (`--category`, `--source-id`) |
 | `.\.venv\Scripts\python.exe scripts\run_v2_analysis.py` | Rebuild V2 knowledge graph, cross-domain bridges, research paper index, and anomaly signals |
+| `.\.venv\Scripts\python.exe scripts\run_v4_reindex.py` | Rebuild V4 SQLite FTS5 BM25 search index, evaluate custom watchlists, and summarize synthesis |
 | `.\.venv\Scripts\python.exe scripts\generate_digest.py --dry-run` | Preview the formatted daily intelligence briefing (`--send` queues/delivers) |
 | `.\.venv\Scripts\python.exe scripts\evaluate_pipeline.py` | Run the 100-article labeled benchmark and print precision, recall, and F1 |
 | `.\.venv\Scripts\python.exe scripts\backup_db.py` | Hot-backup SQLite database with integrity check (`--restore <file>`) |

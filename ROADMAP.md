@@ -27,3 +27,10 @@
 | **V3.1** | Exports & Briefings Console | `export_service.py` (CSV/JSON/Markdown), `/briefings` page, `/api/export/*` download routes. |
 | **V3.2** | Live Source Connection Tester | `POST /api/sources/<id>/test` dry-run endpoint and **Test** button on `/sources`. |
 | **V3.3** | CI/CD, Tooling & Deployment | `pyproject.toml` (`pytest` + `ruff`), `.github/workflows/ci.yml` (Ubuntu + Windows matrix), `Dockerfile`, `docker-compose.yml`, `scripts/start_techpulse.ps1`, `scripts/install_backup_task.ps1`. |
+
+## V4 — Full-Text Search, Custom Watchlists & Strategic Synthesis (Complete)
+| Milestone | Name | Completion Criterion |
+|---|---|---|
+| **V4.1** | SQLite FTS5 BM25 Search | `search_engine.py` with Porter stemming, CVE-safe sanitization, snippet highlighting, `/search`, `/api/search`, `/api/search/reindex`. |
+| **V4.2** | Custom Watchlists | `WatchRule` & `WatchMatch` models + migration `fb007c9aedb1`, `watchlist_engine.py` (`any`/`all`, domain/score filters, alert escalation), `/watchlists`, `/api/watchlists*`. |
+| **V4.3** | Multi-Event Strategic Synthesis | Deterministic `synthesizer.py` with posture, action items, cross-domain bridges, domain summaries & full evidence trail, `/synthesis`, `/api/synthesis`, `/api/export/synthesis.md`. |

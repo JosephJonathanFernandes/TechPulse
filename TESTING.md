@@ -18,6 +18,7 @@ Run with:
 | `tests/test_reliability.py` | Single-instance scheduler lock, SQLite backup/restore roundtrip, 100-article evaluation benchmark thresholds, no-secret static scan |
 | `tests/test_v2_intelligence.py` | V2 entity extraction, `LsaSimilarityBackend`, cross-domain bridges & graph export, mocked OpenAlex/Semantic Scholar citation enrichment, 4 anomaly detectors + ack/dismiss, adaptive feedback & study queue, `/graph`, `/signals`, `/study` pages and V2 JSON APIs |
 | `tests/test_v3_ops_and_exports.py` | CSV/JSON/Markdown export endpoints, `/briefings` page, dry-run `POST /api/sources/<id>/test` (no DB writes), presence of `pyproject.toml`, CI workflow, Docker & Windows ops scripts |
+| `tests/test_v4_search_watchlists_synthesis.py` | SQLite FTS5 BM25 search & CVE sanitization, `WatchRule` CRUD & `any`/`all` matching, idempotent `WatchMatch` creation, strategic synthesis & evidence trail Markdown export, `/search`, `/watchlists`, `/synthesis` pages |
 
 ## 2. 100-Article Labeled Evaluation Benchmark
 Run with:

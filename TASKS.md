@@ -23,3 +23,10 @@
 - [x] **V3.2 — Live Source Tester**: `POST /api/sources/<id>/test` dry-run endpoint + **Test** button on `/sources`
 - [x] **V3.3 — Tooling, CI & Deployment**: `pyproject.toml`, `.github/workflows/ci.yml`, `Dockerfile`, `docker-compose.yml`, `scripts/start_techpulse.ps1`, `scripts/install_backup_task.ps1`
 - [x] **V3.4 — V3 Tests & Verification**: `tests/test_v3_ops_and_exports.py`, 22-route live smoke test, phased commits & push
+
+## V4 — FTS5 BM25 Search, Custom Watchlists & Strategic Synthesis
+- [x] **V4.1 — Watchlist Schema & Migration**: `app/models/watchlist.py` (`WatchRule`, `WatchMatch`) + migration `fb007c9aedb1` + 3 seeded default watchlists
+- [x] **V4.2 — FTS5 BM25 Search Engine**: `app/intelligence/search_engine.py`, `/search`, `/api/search`, `/api/search/reindex`
+- [x] **V4.3 — Custom Watchlist Engine**: `app/intelligence/watchlist_engine.py`, `/watchlists`, `/api/watchlists*`
+- [x] **V4.4 — Multi-Event Strategic Synthesizer**: `app/intelligence/synthesizer.py`, `/synthesis`, `/api/synthesis`, `/api/export/synthesis.md`
+- [x] **V4.5 — V4 CLI, Tests & Verification**: `scripts/run_v4_reindex.py`, `tests/test_v4_search_watchlists_synthesis.py`, 26-route smoke test, phased commits & push
