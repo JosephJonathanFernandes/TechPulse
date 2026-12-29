@@ -37,6 +37,7 @@ cd c:\Users\Joseph\Desktop\projects\techpulse
 | `.\.venv\Scripts\python.exe scripts\seed_sources.py` | Idempotently seed 22 official RSS/API sources, taxonomy tags, and default local user |
 | `.\.venv\Scripts\python.exe scripts\seed_demo_data.py` | Populate realistic offline events & verified summaries through the real pipeline |
 | `.\.venv\Scripts\python.exe scripts\run_collection.py` | Execute a collection + classification + clustering + scoring cycle (`--category`, `--source-id`) |
+| `.\.venv\Scripts\python.exe scripts\check_sources.py` | Dry-run connectivity & latency check across all enabled RSS/API sources |
 | `.\.venv\Scripts\python.exe scripts\run_v2_analysis.py` | Rebuild V2 knowledge graph, cross-domain bridges, research paper index, and anomaly signals |
 | `.\.venv\Scripts\python.exe scripts\run_v4_reindex.py` | Rebuild V4 SQLite FTS5 BM25 search index, evaluate custom watchlists, and summarize synthesis |
 | `.\.venv\Scripts\python.exe scripts\generate_digest.py --dry-run` | Preview the formatted daily intelligence briefing (`--send` queues/delivers) |
