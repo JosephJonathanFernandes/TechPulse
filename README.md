@@ -43,6 +43,7 @@ cd c:\Users\Joseph\Desktop\projects\techpulse
 | `.\.venv\Scripts\python.exe scripts\generate_digest.py --dry-run` | Preview the formatted daily intelligence briefing (`--send` queues/delivers) |
 | `.\.venv\Scripts\python.exe scripts\evaluate_pipeline.py` | Run the 100-article labeled benchmark and print precision, recall, and F1 |
 | `.\.venv\Scripts\python.exe scripts\backup_db.py` | Hot-backup SQLite database with integrity check (`--restore <file>`) |
+| `.\.venv\Scripts\python.exe scripts\prune_old_data.py --dry-run` | Preview pruning of old logs & unlinked filtered articles (`--days 90 --vacuum`) |
 | `.\scripts\start_techpulse.ps1` | Launch both web dashboard and standalone scheduler cleanly on Windows 11 |
 | `.\scripts\install_backup_task.ps1 -DryRun` | Preview daily Windows Scheduled Task backup registration |
 

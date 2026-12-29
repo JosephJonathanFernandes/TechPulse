@@ -30,3 +30,9 @@
 - [x] **V4.3 — Custom Watchlist Engine**: `app/intelligence/watchlist_engine.py`, `/watchlists`, `/api/watchlists*`
 - [x] **V4.4 — Multi-Event Strategic Synthesizer**: `app/intelligence/synthesizer.py`, `/synthesis`, `/api/synthesis`, `/api/export/synthesis.md`
 - [x] **V4.5 — V4 CLI, Tests & Verification**: `scripts/run_v4_reindex.py`, `tests/test_v4_search_watchlists_synthesis.py`, 26-route smoke test, phased commits & push
+
+## V5 — Feed Auto-Discovery, Quarantine, Snapshots & Retention
+- [x] **V5.1 — Schema & Migration**: `Source.consecutive_failures` + `BriefingSnapshot` (`b6d7e94a3650`), `events_fts*` excluded in `migrations/env.py`
+- [x] **V5.2 — Feed Discovery & Quarantine**: `discover_feed_url()`, `POST /api/sources/discover`, **Discover** UI button, 5-failure auto-quarantine
+- [x] **V5.3 — Briefing Snapshots**: `save_briefing_snapshot()`, `/briefings` archive, `POST /api/briefings/snapshot`, `GET /api/briefings/snapshots/<id>.md`
+- [x] **V5.4 — Diagnostics, Retention & Tests**: `GET /api/diagnostics`, `scripts/prune_old_data.py`, `tests/test_v5_resilience_and_snapshots.py`, 27-route smoke test, push

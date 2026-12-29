@@ -34,3 +34,11 @@
 | **V4.1** | SQLite FTS5 BM25 Search | `search_engine.py` with Porter stemming, CVE-safe sanitization, snippet highlighting, `/search`, `/api/search`, `/api/search/reindex`. |
 | **V4.2** | Custom Watchlists | `WatchRule` & `WatchMatch` models + migration `fb007c9aedb1`, `watchlist_engine.py` (`any`/`all`, domain/score filters, alert escalation), `/watchlists`, `/api/watchlists*`. |
 | **V4.3** | Multi-Event Strategic Synthesis | Deterministic `synthesizer.py` with posture, action items, cross-domain bridges, domain summaries & full evidence trail, `/synthesis`, `/api/synthesis`, `/api/export/synthesis.md`. |
+
+## V5 — Feed Auto-Discovery, Quarantine, Snapshots & Retention (Complete)
+| Milestone | Name | Completion Criterion |
+|---|---|---|
+| **V5.1** | Feed Auto-Discovery | `discover_feed_url()` + `POST /api/sources/discover` + **Discover** button on `/sources`. |
+| **V5.2** | Source Auto-Quarantine | `Source.consecutive_failures` tracking (migration `b6d7e94a3650`), auto-disable after 5 consecutive failures with `AuditLog` audit trail. |
+| **V5.3** | Briefing Snapshots | `BriefingSnapshot` archive, `POST /api/briefings/snapshot`, `GET /api/briefings/snapshots/<id>.md`, `/briefings` archive table. |
+| **V5.4** | Diagnostics & Retention | `GET /api/diagnostics` and `scripts/prune_old_data.py` (`--days 90 --dry-run --vacuum`). |

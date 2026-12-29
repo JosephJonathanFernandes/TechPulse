@@ -31,7 +31,7 @@ description: >-
        "/events/1", "/ai", "/cybersecurity", "/quantum",
        "/research", "/trends", "/saved", "/sources", "/settings",
        "/graph", "/signals", "/study",
-       "/api/health", "/api/events", "/api/graph", "/api/signals", "/api/study-queue",
+       "/api/health", "/api/diagnostics", "/api/events", "/api/graph", "/api/signals", "/api/study-queue",
        "/api/export/events.csv", "/api/export/digest.md", "/api/export/synthesis.md"
      )
      foreach ($u in $urls) {

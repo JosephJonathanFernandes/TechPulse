@@ -19,6 +19,7 @@ Run with:
 | `tests/test_v2_intelligence.py` | V2 entity extraction, `LsaSimilarityBackend`, cross-domain bridges & graph export, mocked OpenAlex/Semantic Scholar citation enrichment, 4 anomaly detectors + ack/dismiss, adaptive feedback & study queue, `/graph`, `/signals`, `/study` pages and V2 JSON APIs |
 | `tests/test_v3_ops_and_exports.py` | CSV/JSON/Markdown export endpoints, `/briefings` page, dry-run `POST /api/sources/<id>/test` (no DB writes), presence of `pyproject.toml`, CI workflow, Docker & Windows ops scripts |
 | `tests/test_v4_search_watchlists_synthesis.py` | SQLite FTS5 BM25 search & CVE sanitization, `WatchRule` CRUD & `any`/`all` matching, idempotent `WatchMatch` creation, strategic synthesis & evidence trail Markdown export, `/search`, `/watchlists`, `/synthesis` pages |
+| `tests/test_v5_resilience_and_snapshots.py` | HTML `<link rel='alternate'>` feed discovery, 5-failure source auto-quarantine & recovery, `BriefingSnapshot` archive & `.md` download, `prune_database` retention, `GET /api/diagnostics` |
 
 ## 2. 100-Article Labeled Evaluation Benchmark
 Run with:
