@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}System Ops & Diagnostics — TechPulse{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0">System Operations &amp; Diagnostics</h4>
+    <div class="small" style="color: var(--tp-text-muted);">SQLite health, hot backups, log retention, quarantined sources, and pipeline triggers</div>
+  </div>
+  <a href="/api/diagnostics" class="btn btn-sm btn-outline-info">Diagnostics JSON</a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi">
+      <div class="tp-kpi-label">SQLite DB Size</div>
+      <div class="tp-kpi-value text-light">{{ "%.1f"|format(diag.db_size_bytes / 1024.0) }} KB</div>
+      <div class="tp-kpi-sub">WAL: {{ "%.1f"|format(diag.wal_size_bytes / 1024.0) }} KB</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi">
+      <div class="tp-kpi-label">FTS5 Indexed</div>
+      <div class="tp-kpi-value" style="color: #8ab7ff;">{{ diag.fts5_indexed_events }}</div>
+      <div class="tp-kpi-sub">Active events: {{ diag.counts.events_active }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi">
+      <div class="tp-kpi-label">Backups Stored</div>
+      <div class="tp-kpi-value" style="color: var(--tp-success);">{{ diag.backup_count }}</div>
+      <div class="tp-kpi-sub text-truncate">{{ diag.latest_backup or 'None yet' }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi">
+      <div class="tp-kpi-label">Quarantined Sources</div>
+      <div class="tp-kpi-value" style="color: var(--tp-critical);">{{ quarantined_sources|length }}</div>
+      <div class="tp-kpi-sub">Enabled: {{ diag.counts.sources_enabled }}/{{ diag.counts.sources }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- One-Click Operations -->
+<div class="tp-card mb-3">
+  <div class="tp-card-header"><h6 class="tp-card-title">Maintenance &amp; Pipeline Controls</h6></div>
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-sm btn-primary" onclick="runOpsAction('/api/ops/backup', {}, this)">Hot Backup DB</button>
+    <button class="btn btn-sm btn-outline-info" onclick="runOpsAction('/api/search/reindex', {}, this)">Rebuild FTS5 Index</button>
+    <button class="btn btn-sm btn-outline-info" onclick="runOpsAction('/api/watchlists/evaluate', {}, this)">Evaluate Watchlists</button>
+    <button class="btn btn-sm btn-outline-info" onclick="runOpsAction('/api/signals/detect', {}, this)">Refresh V2 Graph &amp; Signals</button>
+    <button class="btn btn-sm btn-outline-warning" onclick="runOpsAction('/api/ops/prune', {days: 90, dry_run: false}, this)">Prune Logs (&gt;90d)</button>
+  </div>
+  <pre id="opsActionOutput" class="small mt-3 mb-0 p-2 rounded" style="background: var(--tp-bg); color: var(--tp-text-muted); max-height: 180px; overflow: auto;"></pre>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="tp-card h-100">
+      <div class="tp-card-header"><h6 class="tp-card-title">Database Table Counts</h6></div>
+      <div class="row g-2 small">
+        {% for k, v in diag.counts.items() %}
+          <div class="col-6 d-flex justify-content-between py-1 border-bottom border-secondary-subtle">
+            <span class="text-secondary">{{ k.replace('_', ' ') }}</span>
+            <span class="fw-semibold">{{ v }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="tp-card h-100">
+      <div class="tp-card-header"><h6 class="tp-card-title">Quarantined / Failing Sources</h6></div>
+      {% for s in quarantined_sources %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary-subtle small">
+          <div>
+            <div class="fw-semibold text-light">{{ s.name }}</div>
+            <div class="text-danger">{{ s.consecutive_failures }} consecutive failure(s): {{ (s.last_error or '')[:70] }}</div>
+          </div>
+          <button class="btn btn-sm btn-outline-success py-0 px-2" onclick="resetSourceQuarantine({{ s.id }}, this)">Re-enable</button>
+        </div>
+      {% else %}
+        <div class="small text-secondary">All sources are healthy (no auto-quarantined sources).</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

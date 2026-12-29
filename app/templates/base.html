@@ -38,6 +38,9 @@
       <a href="{{ url_for('dashboard.cybersecurity_page') }}" class="tp-nav-link {{ 'active' if active_page == 'cybersecurity' }}">
         <span>Cybersecurity</span>
       </a>
+      <a href="{{ url_for('dashboard.cves_page') }}" class="tp-nav-link {{ 'active' if active_page == 'cves' }}">
+        <span>CVE Radar</span>
+      </a>
       <a href="{{ url_for('dashboard.quantum_page') }}" class="tp-nav-link {{ 'active' if active_page == 'quantum' }}">
         <span>Quantum</span>
       </a>
@@ -78,6 +81,9 @@
       </a>
       <a href="{{ url_for('settings.settings_page') }}" class="tp-nav-link {{ 'active' if active_page == 'settings' }}">
         <span>Settings</span>
+      </a>
+      <a href="{{ url_for('dashboard.ops_page') }}" class="tp-nav-link {{ 'active' if active_page == 'ops' }}">
+        <span>Ops &amp; Health</span>
       </a>
 
       <div class="mt-auto pt-3 px-2 small" style="color: var(--tp-text-dim); border-top: 1px solid var(--tp-border);">

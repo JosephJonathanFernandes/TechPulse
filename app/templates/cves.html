@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}CVE & KEV Radar — TechPulse{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0">CVE &amp; KEV Security Radar</h4>
+    <div class="small" style="color: var(--tp-text-muted);">Aggregated vulnerability identifiers, CISA KEV flags, CVSS scores, and linked events</div>
+  </div>
+  <a href="/api/cves" class="btn btn-sm btn-outline-info">JSON Feed</a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Tracked CVEs</div><div class="tp-kpi-value text-light">{{ cves|length }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">CISA KEV</div><div class="tp-kpi-value" style="color: var(--tp-critical);">{{ cves|selectattr('is_kev')|list|length }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Actively Exploited</div><div class="tp-kpi-value" style="color: var(--tp-important);">{{ cves|selectattr('actively_exploited')|list|length }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="tp-kpi"><div class="tp-kpi-label">Confirmed</div><div class="tp-kpi-value" style="color: var(--tp-success);">{{ cves|selectattr('verification_status', 'equalto', 'confirmed')|list|length }}</div></div>
+  </div>
+</div>
+
+<div class="tp-card p-0 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-dark-tp table-hover mb-0 small align-middle">
+      <thead>
+        <tr>
+          <th class="ps-3">CVE ID</th>
+          <th>Flags</th>
+          <th>CVSS</th>
+          <th>Priority</th>
+          <th>Score</th>
+          <th>Linked Events</th>
+          <th class="pe-3 text-end">Reference</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in cves %}
+        <tr>
+          <td class="ps-3 fw-bold text-info text-nowrap">{{ c.cve_id }}</td>
+          <td>
+            {% if c.is_kev %}<span class="tp-badge tp-badge-critical me-1">CISA KEV</span>{% endif %}
+            {% if c.actively_exploited %}<span class="tp-badge tp-badge-important me-1">Exploited</span>{% endif %}
+            <span class="tp-badge {{ 'tp-badge-confirmed' if c.verification_status == 'confirmed' else 'tp-badge-low' }}">{{ c.verification_status }}</span>
+          </td>
+          <td class="fw-semibold">{{ "%.1f"|format(c.max_cvss) if c.max_cvss is not none else '—' }}</td>
+          <td><span class="tp-badge tp-badge-{{ c.priority }}">{{ c.priority }}</span></td>
+          <td class="fw-semibold">{{ c.highest_score }}</td>
+          <td>
+            {% for ev in c.events[:3] %}
+              <div><a href="{{ url_for('events.event_detail', event_id=ev.id) }}" class="text-light">#{{ ev.id }} {{ ev.title[:65] }}</a></div>
+            {% endfor %}
+          </td>
+          <td class="pe-3 text-end"><a href="{{ c.nvd_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary py-0 px-2">NVD ↗</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-secondary py-4">No CVEs detected across active events yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

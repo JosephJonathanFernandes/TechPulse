@@ -374,3 +374,32 @@ def synthesis_page():
         synth=synth,
         window_hours=window_hours,
     )
+
+
+@dashboard_bp.route("/cves")
+def cves_page():
+    from app.intelligence.cve_tracker import build_cve_radar
+
+    cves = build_cve_radar(limit=120)
+    return render_template(
+        "cves.html",
+        active_page="cves",
+        cves=cves,
+    )
+
+
+@dashboard_bp.route("/ops")
+def ops_page():
+    from app.models import Source
+    from app.routes.api import diagnostics_api
+
+    diag = diagnostics_api().get_json()
+    quarantined = Source.query.filter(
+        (Source.enabled.is_(False)) | (Source.consecutive_failures > 0)
+    ).order_by(Source.consecutive_failures.desc()).all()
+    return render_template(
+        "ops.html",
+        active_page="ops",
+        diag=diag,
+        quarantined_sources=quarantined,
+    )

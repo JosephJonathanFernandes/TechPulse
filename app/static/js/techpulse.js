@@ -459,3 +459,35 @@ async function saveBriefingSnapshot(briefingType, btn) {
     if (btn) { btn.disabled = false; }
   }
 }
+
+// --- V6 Ops & Source Reset ---
+
+async function runOpsAction(endpoint, payload, btn) {
+  const out = document.getElementById("opsActionOutput");
+  if (btn) btn.disabled = true;
+  if (out) out.textContent = `Running ${endpoint}…`;
+  try {
+    const resp = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload || {}),
+    });
+    const data = await resp.json();
+    if (out) out.textContent = JSON.stringify(data, null, 2);
+  } catch (err) {
+    if (out) out.textContent = `Error: ${err.message}`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function resetSourceQuarantine(sourceId, btn) {
+  if (btn) btn.disabled = true;
+  const resp = await fetch(`/api/sources/${sourceId}/reset`, { method: "POST" });
+  if (resp.ok) {
+    location.reload();
+  } else if (btn) {
+    btn.disabled = false;
+    alert("Failed to reset source.");
+  }
+}

@@ -913,3 +913,52 @@ def diagnostics_api():
             "latest_backup": backups[-1].name if backups else None,
         }
     )
+
+
+# --- V6 CVE Radar & Live Operations Controls ---
+
+
+@api_bp.route("/cves")
+def cves_api():
+    from app.intelligence.cve_tracker import build_cve_radar
+
+    limit = min(request.args.get("limit", type=int) or 100, 250)
+    items = build_cve_radar(limit=limit)
+    return jsonify({"count": len(items), "cves": items})
+
+
+@api_bp.route("/sources/<int:source_id>/reset", methods=["POST"])
+def reset_source_quarantine_api(source_id: int):
+    src = db.session.get(Source, source_id)
+    if not src:
+        return jsonify({"error": "Source not found"}), 404
+    src.enabled = True
+    src.consecutive_failures = 0
+    src.last_error = None
+    db.session.commit()
+    return jsonify({"source": src.to_dict()})
+
+
+@api_bp.route("/ops/backup", methods=["POST"])
+def ops_backup_api():
+    from pathlib import Path
+
+    from scripts.backup_db import backup_database
+
+    instance_dir = Path(current_app.instance_path)
+    db_file = instance_dir / "techpulse.db"
+    if not db_file.exists():
+        return jsonify({"error": "File-backed SQLite DB not found (testing/memory mode?)"}), 400
+    dest = backup_database(db_file, instance_dir / "backups")
+    return jsonify({"ok": True, "backup_file": dest.name, "size_bytes": dest.stat().st_size}), 201
+
+
+@api_bp.route("/ops/prune", methods=["POST"])
+def ops_prune_api():
+    from scripts.prune_old_data import prune_database
+
+    body = request.get_json(silent=True) or {}
+    days = max(1, int(body.get("days") or 90))
+    dry_run = bool(body.get("dry_run", False))
+    res = prune_database(days=days, dry_run=dry_run, vacuum=False)
+    return jsonify(res)
