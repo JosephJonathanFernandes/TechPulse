@@ -42,3 +42,9 @@
 | **V5.2** | Source Auto-Quarantine | `Source.consecutive_failures` tracking (migration `b6d7e94a3650`), auto-disable after 5 consecutive failures with `AuditLog` audit trail. |
 | **V5.3** | Briefing Snapshots | `BriefingSnapshot` archive, `POST /api/briefings/snapshot`, `GET /api/briefings/snapshots/<id>.md`, `/briefings` archive table. |
 | **V5.4** | Diagnostics & Retention | `GET /api/diagnostics` and `scripts/prune_old_data.py` (`--days 90 --dry-run --vacuum`). |
+
+## V6 — CVE Radar & System Operations Console (Complete)
+| Milestone | Name | Completion Criterion |
+|---|---|---|
+| **V6.1** | CVE & KEV Security Radar | `cve_tracker.py`, `/cves`, `GET /api/cves` aggregating CVEs, CVSS, KEV, and active-exploitation flags. |
+| **V6.2** | System Ops & Source Recovery | `/ops` console, `POST /api/ops/backup`, `POST /api/ops/prune`, `POST /api/sources/<id>/reset`. |

@@ -36,3 +36,8 @@
 - [x] **V5.2 — Feed Discovery & Quarantine**: `discover_feed_url()`, `POST /api/sources/discover`, **Discover** UI button, 5-failure auto-quarantine
 - [x] **V5.3 — Briefing Snapshots**: `save_briefing_snapshot()`, `/briefings` archive, `POST /api/briefings/snapshot`, `GET /api/briefings/snapshots/<id>.md`
 - [x] **V5.4 — Diagnostics, Retention & Tests**: `GET /api/diagnostics`, `scripts/prune_old_data.py`, `tests/test_v5_resilience_and_snapshots.py`, 27-route smoke test, push
+
+## V6 — CVE Radar & System Operations Console
+- [x] **V6.1 — CVE & KEV Radar**: `app/intelligence/cve_tracker.py`, `/cves`, `GET /api/cves`
+- [x] **V6.2 — Ops Console & Source Recovery**: `/ops`, `POST /api/ops/backup`, `POST /api/ops/prune`, `POST /api/sources/<id>/reset`
+- [x] **V6.3 — Tests & Verification**: `tests/test_v6_ops_and_cve_radar.py`, 30-route smoke test, commits & push

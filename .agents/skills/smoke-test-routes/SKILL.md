@@ -28,10 +28,10 @@ description: >-
      if (-not $ready) { throw "Flask server did not become ready within 25s" }
      $urls = @(
        "/", "/news", "/briefings", "/search?q=CVE-2026-41102", "/watchlists", "/synthesis",
-       "/events/1", "/ai", "/cybersecurity", "/quantum",
-       "/research", "/trends", "/saved", "/sources", "/settings",
+       "/events/1", "/ai", "/cybersecurity", "/cves", "/quantum",
+       "/research", "/trends", "/saved", "/sources", "/settings", "/ops",
        "/graph", "/signals", "/study",
-       "/api/health", "/api/diagnostics", "/api/events", "/api/graph", "/api/signals", "/api/study-queue",
+       "/api/health", "/api/diagnostics", "/api/events", "/api/cves", "/api/graph", "/api/signals", "/api/study-queue",
        "/api/export/events.csv", "/api/export/digest.md", "/api/export/synthesis.md"
      )
      foreach ($u in $urls) {
