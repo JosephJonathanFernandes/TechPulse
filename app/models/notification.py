@@ -93,3 +93,28 @@ class AuditLog(db.Model):
     entity_id = db.Column(db.Integer, nullable=True)
     details = db.Column(db.Text, nullable=False, default="")
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class BriefingSnapshot(db.Model):
+    __tablename__ = "briefing_snapshots"
+
+    id = db.Column(db.Integer, primary_key=True)
+    briefing_type = db.Column(
+        db.String(32), nullable=False, index=True
+    )  # daily_digest | weekly_report | strategic_synthesis
+    title = db.Column(db.String(250), nullable=False)
+    posture = db.Column(db.String(24), nullable=False, default="ACTIVE")
+    event_count = db.Column(db.Integer, nullable=False, default=0)
+    content_markdown = db.Column(db.Text, nullable=False)
+    metadata_json = db.Column(db.Text, nullable=False, default="{}")
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow, index=True)
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "briefing_type": self.briefing_type,
+            "title": self.title,
+            "posture": self.posture,
+            "event_count": int(self.event_count or 0),
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }

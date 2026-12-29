@@ -10,7 +10,7 @@ from app.models.knowledge import (
     ResearchPaper,
     UserFeedback,
 )
-from app.models.notification import AuditLog, DeliveryLog, Notification
+from app.models.notification import AuditLog, BriefingSnapshot, DeliveryLog, Notification
 from app.models.source import CollectionRun, Source
 from app.models.summary import Summary
 from app.models.user import SavedEvent, User, UserInterest, UserPreference
@@ -21,6 +21,7 @@ __all__ = [
     "AnomalySignal",
     "Article",
     "AuditLog",
+    "BriefingSnapshot",
     "CollectionRun",
     "DeliveryLog",
     "Entity",

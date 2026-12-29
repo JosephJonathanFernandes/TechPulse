@@ -15,7 +15,7 @@ from app.intelligence.deduplicator import (
     is_duplicate_article,
 )
 from app.intelligence.filters import evaluate_article_filters
-from app.models import Article, CollectionRun, Source
+from app.models import Article, AuditLog, CollectionRun, Source
 
 logger = logging.getLogger("techpulse.collectors.manager")
 
@@ -28,6 +28,7 @@ class CollectorManager:
         http_client: PoliteHttpClient | None = None,
         adapters: dict[str, SourceAdapter] | None = None,
         max_article_age_days: int = 14,
+        max_consecutive_failures: int = 5,
     ) -> None:
         self.http_client = http_client or PoliteHttpClient()
         self.adapters: dict[str, SourceAdapter] = adapters or {
@@ -35,6 +36,7 @@ class CollectorManager:
             "api": APIAdapter(http_client=self.http_client),
         }
         self.max_article_age_days = max_article_age_days
+        self.max_consecutive_failures = max_consecutive_failures
 
     def get_adapter(self, adapter_type: str) -> SourceAdapter:
         adapter = self.adapters.get((adapter_type or "rss").lower())
@@ -64,6 +66,7 @@ class CollectorManager:
             run.finished_at = utcnow()
             source.last_fetched_at = run.finished_at
             source.last_error = None
+            source.consecutive_failures = 0
             db.session.commit()
             logger.info(
                 "Collected source=%s found=%d new=%d",
@@ -86,6 +89,24 @@ class CollectorManager:
             src_obj = db.session.get(Source, source.id)
             if src_obj:
                 src_obj.last_error = str(exc)[:1000]
+                src_obj.consecutive_failures = int(src_obj.consecutive_failures or 0) + 1
+                if (
+                    self.max_consecutive_failures > 0
+                    and src_obj.consecutive_failures >= self.max_consecutive_failures
+                    and src_obj.enabled
+                ):
+                    src_obj.enabled = False
+                    db.session.add(
+                        AuditLog(
+                            action="source_auto_quarantined",
+                            entity_type="source",
+                            entity_id=src_obj.id,
+                            details=(
+                                f"Auto-disabled '{src_obj.name}' after "
+                                f"{src_obj.consecutive_failures} consecutive failures: {str(exc)[:200]}"
+                            ),
+                        )
+                    )
             db.session.commit()
             logger.warning(
                 "Source collection failed source=%s error=%s", source.name, exc

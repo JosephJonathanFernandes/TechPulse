@@ -175,3 +175,56 @@ def export_weekly_report_markdown() -> str:
         )
     lines.append("")
     return "\n".join(lines)
+
+
+def save_briefing_snapshot(
+    briefing_type: str = "daily_digest",
+    tz_name: str = "Asia/Kolkata",
+    dashboard_base_url: str = "http://127.0.0.1:5000",
+):
+    """Persist an immutable Markdown snapshot of daily_digest, weekly_report, or strategic_synthesis."""
+    import json
+
+    from app.extensions import db
+    from app.intelligence.synthesizer import (
+        build_strategic_synthesis,
+        format_synthesis_markdown,
+    )
+    from app.models import BriefingSnapshot
+
+    btype = (briefing_type or "daily_digest").strip().lower()
+    if btype == "strategic_synthesis":
+        synth = build_strategic_synthesis(dashboard_base_url=dashboard_base_url)
+        md = format_synthesis_markdown(synth)
+        title = f"Strategic Synthesis — {synth['generated_at'][:10]}"
+        posture = synth["posture"]
+        event_count = synth["total_events"]
+        meta = {"headline": synth["headline"], "bridges": len(synth["cross_domain_bridges"])}
+    elif btype == "weekly_report":
+        report = build_weekly_report()
+        md = export_weekly_report_markdown()
+        title = f"Weekly Report ({report['window_start']} → {report['window_end']})"
+        posture = "ACTIVE" if report["total_events"] else "QUIET"
+        event_count = report["total_events"]
+        meta = {"total_articles": report["total_articles"]}
+    else:
+        btype = "daily_digest"
+        digest = build_daily_digest(tz_name=tz_name, dashboard_base_url=dashboard_base_url)
+        md = export_daily_digest_markdown(tz_name=tz_name, dashboard_base_url=dashboard_base_url)
+        title = f"Daily Intelligence Briefing — {digest['date']}"
+        has_crit = any(e.priority == "critical" for e in digest["top_developments"])
+        posture = "ELEVATED" if has_crit else "ACTIVE"
+        event_count = len(digest["top_developments"])
+        meta = {"category_counts": digest["category_counts"]}
+
+    snap = BriefingSnapshot(
+        briefing_type=btype,
+        title=title[:250],
+        posture=posture,
+        event_count=event_count,
+        content_markdown=md,
+        metadata_json=json.dumps(meta),
+    )
+    db.session.add(snap)
+    db.session.commit()
+    return snap

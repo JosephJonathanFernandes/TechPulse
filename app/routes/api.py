@@ -797,3 +797,119 @@ def export_synthesis_md_api():
         mimetype="text/markdown; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="techpulse_synthesis.md"'},
     )
+
+
+# --- V5 Feed Discovery, Briefing Snapshots & System Diagnostics ---
+
+
+@api_bp.route("/sources/discover", methods=["POST"])
+def discover_source_feed_api():
+    from app.collectors.base import PoliteHttpClient, discover_feed_url
+
+    body = request.get_json(silent=True) or {}
+    homepage = (body.get("url") or "").strip()
+    if not homepage.startswith(("http://", "https://")):
+        return jsonify({"error": "Valid http(s) homepage URL is required"}), 400
+
+    client = PoliteHttpClient(
+        user_agent=current_app.config.get("USER_AGENT", "TechPulse/1.0"),
+        timeout=10,
+        respect_robots=current_app.config.get("RESPECT_ROBOTS_TXT", True),
+    )
+    try:
+        candidates = discover_feed_url(homepage, http_client=client)
+        return jsonify({"ok": True, "url": homepage, "candidates": candidates})
+    except Exception as exc:
+        return jsonify({"ok": False, "url": homepage, "candidates": [], "error": str(exc)[:300]}), 200
+
+
+@api_bp.route("/briefings/snapshot", methods=["POST"])
+def create_briefing_snapshot_api():
+    from app.services.export_service import save_briefing_snapshot
+
+    body = request.get_json(silent=True) or {}
+    btype = (body.get("briefing_type") or "daily_digest").strip()
+    snap = save_briefing_snapshot(
+        briefing_type=btype,
+        tz_name=current_app.config.get("TIMEZONE", "Asia/Kolkata"),
+        dashboard_base_url=current_app.config.get("DASHBOARD_BASE_URL", "http://127.0.0.1:5000"),
+    )
+    return jsonify({"snapshot": snap.to_dict()}), 201
+
+
+@api_bp.route("/briefings/snapshots/<int:snapshot_id>.md")
+def download_briefing_snapshot_api(snapshot_id: int):
+    from app.models import BriefingSnapshot
+
+    snap = db.session.get(BriefingSnapshot, snapshot_id)
+    if not snap:
+        return jsonify({"error": "Snapshot not found"}), 404
+    return Response(
+        snap.content_markdown,
+        status=200,
+        mimetype="text/markdown; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="techpulse_{snap.briefing_type}_{snap.id}.md"'
+        },
+    )
+
+
+@api_bp.route("/diagnostics")
+def diagnostics_api():
+    from pathlib import Path
+
+    from sqlalchemy import text
+
+    from app.models import (
+        Alert,
+        AnomalySignal,
+        BriefingSnapshot,
+        CollectionRun,
+        DeliveryLog,
+        Entity,
+        ResearchPaper,
+        WatchRule,
+    )
+
+    instance_dir = Path(current_app.instance_path)
+    db_file = instance_dir / "techpulse.db"
+    wal_file = instance_dir / "techpulse.db-wal"
+    backup_dir = instance_dir / "backups"
+    backups = sorted(backup_dir.glob("*.db")) if backup_dir.exists() else []
+
+    try:
+        fts_rows = db.session.execute(text("SELECT COUNT(*) FROM events_fts")).scalar() or 0
+    except Exception:
+        fts_rows = 0
+
+    quarantined = [
+        s.name
+        for s in Source.query.filter(
+            Source.enabled.is_(False), Source.consecutive_failures > 0
+        ).all()
+    ]
+
+    return jsonify(
+        {
+            "db_size_bytes": db_file.stat().st_size if db_file.exists() else 0,
+            "wal_size_bytes": wal_file.stat().st_size if wal_file.exists() else 0,
+            "fts5_indexed_events": int(fts_rows),
+            "counts": {
+                "sources": Source.query.count(),
+                "sources_enabled": Source.query.filter_by(enabled=True).count(),
+                "articles": Article.query.count(),
+                "events_active": Event.query.filter_by(status="active").count(),
+                "alerts_pending": Alert.query.filter_by(status="pending").count(),
+                "entities": Entity.query.count(),
+                "research_papers": ResearchPaper.query.count(),
+                "signals_active": AnomalySignal.query.filter_by(status="active").count(),
+                "watch_rules": WatchRule.query.count(),
+                "briefing_snapshots": BriefingSnapshot.query.count(),
+                "collection_runs": CollectionRun.query.count(),
+                "delivery_logs": DeliveryLog.query.count(),
+            },
+            "quarantined_sources": quarantined,
+            "backup_count": len(backups),
+            "latest_backup": backups[-1].name if backups else None,
+        }
+    )

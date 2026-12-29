@@ -291,7 +291,7 @@ def study_page():
 
 @dashboard_bp.route("/briefings")
 def briefings_page():
-    from app.models import DeliveryLog
+    from app.models import BriefingSnapshot, DeliveryLog
     from app.services.export_service import export_daily_digest_markdown
 
     tz_name = current_app.config.get("TIMEZONE", "Asia/Kolkata")
@@ -302,6 +302,9 @@ def briefings_page():
     delivery_logs = (
         DeliveryLog.query.order_by(DeliveryLog.sent_at.desc()).limit(25).all()
     )
+    snapshots = (
+        BriefingSnapshot.query.order_by(BriefingSnapshot.created_at.desc()).limit(20).all()
+    )
     return render_template(
         "briefings.html",
         active_page="briefings",
@@ -309,6 +312,7 @@ def briefings_page():
         digest_md=digest_md,
         weekly=weekly,
         delivery_logs=delivery_logs,
+        snapshots=snapshots,
     )
 
 

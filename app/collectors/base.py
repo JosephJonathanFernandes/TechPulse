@@ -200,3 +200,49 @@ class SourceAdapter(ABC):
     def fetch(self, source) -> list[RawArticle]:
         """Retrieve and normalize articles from a configured Source record."""
         raise NotImplementedError
+
+
+FEED_MIME_TYPES = {
+    "application/rss+xml",
+    "application/atom+xml",
+    "application/feed+json",
+    "application/xml",
+    "text/xml",
+}
+
+
+def discover_feeds_from_html(html_text: str, base_url: str) -> list[dict]:
+    """Extract RSS/Atom/JSON feed <link rel='alternate'> candidates from an HTML page."""
+    from urllib.parse import urljoin
+
+    soup = BeautifulSoup(html_text or "", "html.parser")
+    candidates: list[dict] = []
+    seen: set[str] = set()
+    for link in soup.find_all("link"):
+        rels = [r.lower() for r in (link.get("rel") or [])]
+        mime = (link.get("type") or "").split(";")[0].strip().lower()
+        href = (link.get("href") or "").strip()
+        if "alternate" in rels and mime in FEED_MIME_TYPES and href:
+            full_url = urljoin(base_url, href)
+            if full_url not in seen:
+                seen.add(full_url)
+                adapter_type = "api" if "json" in mime else "rss"
+                candidates.append(
+                    {
+                        "feed_url": full_url,
+                        "title": (link.get("title") or mime).strip(),
+                        "type": mime,
+                        "adapter_type": adapter_type,
+                    }
+                )
+    return candidates
+
+
+def discover_feed_url(
+    homepage_url: str, http_client: PoliteHttpClient | None = None
+) -> list[dict]:
+    """Fetch a site's homepage politely and return discovered RSS/Atom/JSON feed candidates."""
+    client = http_client or PoliteHttpClient(timeout=10)
+    resp = client.get(homepage_url)
+    resp.raise_for_status()
+    return discover_feeds_from_html(resp.text, resp.url or homepage_url)

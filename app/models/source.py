@@ -19,6 +19,9 @@ class Source(db.Model):
     collection_frequency_minutes = db.Column(db.Integer, nullable=False, default=30)
     reliability_score = db.Column(db.Float, nullable=False, default=80.0)
     enabled = db.Column(db.Boolean, nullable=False, default=True, index=True)
+    consecutive_failures = db.Column(
+        db.Integer, nullable=False, default=0, server_default="0"
+    )
     last_fetched_at = db.Column(db.DateTime(timezone=True), nullable=True)
     last_error = db.Column(db.Text, nullable=True)
     etag = db.Column(db.String(255), nullable=True)
@@ -46,6 +49,7 @@ class Source(db.Model):
             "collection_frequency_minutes": self.collection_frequency_minutes,
             "reliability_score": self.reliability_score,
             "enabled": self.enabled,
+            "consecutive_failures": int(self.consecutive_failures or 0),
             "last_fetched_at": self.last_fetched_at.isoformat()
             if self.last_fetched_at
             else None,

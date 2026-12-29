@@ -412,3 +412,50 @@ async function createWatchRuleSubmit(ev) {
     alert(data.error || "Could not create rule.");
   }
 }
+
+// --- V5 Feed Discovery & Briefing Snapshots ---
+
+async function discoverFeedFromHomepage(btn) {
+  const hpInput = document.getElementById("newSourceHomepage");
+  const feedInput = document.getElementById("newSourceFeedUrl");
+  const url = (hpInput && hpInput.value.trim()) || (feedInput && feedInput.value.trim());
+  if (!url) {
+    alert("Enter a Homepage URL (or site URL) first.");
+    return;
+  }
+  if (btn) { btn.disabled = true; btn.textContent = "…"; }
+  try {
+    const resp = await fetch("/api/sources/discover", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    const data = await resp.json();
+    if (data.ok && data.candidates && data.candidates.length) {
+      feedInput.value = data.candidates[0].feed_url;
+      if (hpInput && !hpInput.value.trim()) hpInput.value = url;
+    } else {
+      alert(data.error || "No RSS/Atom feed <link> tags discovered on that page.");
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Discover"; }
+  }
+}
+
+async function saveBriefingSnapshot(briefingType, btn) {
+  if (btn) { btn.disabled = true; }
+  try {
+    const resp = await fetch("/api/briefings/snapshot", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ briefing_type: briefingType }),
+    });
+    if (resp.ok) {
+      location.reload();
+    } else {
+      alert("Failed to save briefing snapshot.");
+    }
+  } finally {
+    if (btn) { btn.disabled = false; }
+  }
+}

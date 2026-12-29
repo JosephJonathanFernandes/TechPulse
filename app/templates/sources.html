@@ -16,7 +16,10 @@
       <input type="text" name="name" class="form-control form-control-sm form-control-tp" placeholder="Source Name" required>
     </div>
     <div class="col-md-4">
-      <input type="url" name="feed_url" class="form-control form-control-sm form-control-tp" placeholder="RSS Feed or API Endpoint URL" required>
+      <div class="input-group input-group-sm">
+        <input id="newSourceFeedUrl" type="url" name="feed_url" class="form-control form-control-tp" placeholder="RSS Feed or API Endpoint URL" required>
+        <button type="button" class="btn btn-outline-info" onclick="discoverFeedFromHomepage(this)" title="Auto-discover RSS/Atom from Homepage URL">Discover</button>
+      </div>
     </div>
     <div class="col-md-2">
       <select name="category" class="form-select form-select-sm form-select-tp">
@@ -38,7 +41,7 @@
       <button type="submit" class="btn btn-sm btn-primary w-100">Add</button>
     </div>
     <div class="col-md-3">
-      <input type="url" name="url" class="form-control form-control-sm form-control-tp" placeholder="Homepage URL (optional)">
+      <input id="newSourceHomepage" type="url" name="url" class="form-control form-control-sm form-control-tp" placeholder="Homepage URL (for Discover)">
     </div>
     <div class="col-md-3">
       <input type="text" name="domain" class="form-control form-control-sm form-control-tp" placeholder="Domain (e.g. example.com)">
