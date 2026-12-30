@@ -48,3 +48,9 @@
 |---|---|---|
 | **V6.1** | CVE & KEV Security Radar | `cve_tracker.py`, `/cves`, `GET /api/cves` aggregating CVEs, CVSS, KEV, and active-exploitation flags. |
 | **V6.2** | System Ops & Source Recovery | `/ops` console, `POST /api/ops/backup`, `POST /api/ops/prune`, `POST /api/sources/<id>/reset`. |
+
+## V7 — OPML Portability & Delivery Audit API (Complete)
+| Milestone | Name | Completion Criterion |
+|---|---|---|
+| **V7.1** | OPML 2.0 Import / Export | `opml_service.py`, `GET /api/sources/export.opml`, `POST /api/sources/import.opml`, **Export OPML** button on `/sources`. |
+| **V7.2** | Delivery Audit API | `GET /api/notifications/logs` exposing queued/sent/test-logged notifications and `DeliveryLog` history. |

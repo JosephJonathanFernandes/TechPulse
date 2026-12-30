@@ -962,3 +962,53 @@ def ops_prune_api():
     dry_run = bool(body.get("dry_run", False))
     res = prune_database(days=days, dry_run=dry_run, vacuum=False)
     return jsonify(res)
+
+
+# --- V7 OPML Import/Export & Notification Logs ---
+
+
+@api_bp.route("/sources/export.opml")
+def export_sources_opml_api():
+    from app.services.opml_service import export_sources_opml
+
+    xml_body = export_sources_opml()
+    return Response(
+        xml_body,
+        status=200,
+        mimetype="text/x-opml; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="techpulse_sources.opml"'},
+    )
+
+
+@api_bp.route("/sources/import.opml", methods=["POST"])
+def import_sources_opml_api():
+    from app.services.opml_service import import_sources_opml
+
+    xml_text = ""
+    if "file" in request.files:
+        xml_text = request.files["file"].read().decode("utf-8", errors="replace")
+    else:
+        body = request.get_json(silent=True) or {}
+        xml_text = body.get("opml") or request.get_data(as_text=True) or ""
+
+    if not xml_text.strip():
+        return jsonify({"error": "OPML XML content is required"}), 400
+    try:
+        stats = import_sources_opml(xml_text)
+        return jsonify(stats), 200
+    except Exception as exc:
+        return jsonify({"error": f"Invalid OPML: {exc}"}), 400
+
+
+@api_bp.route("/notifications/logs")
+def notification_logs_api():
+    from app.models import DeliveryLog, Notification
+
+    notifs = Notification.query.order_by(Notification.scheduled_at.desc()).limit(30).all()
+    logs = DeliveryLog.query.order_by(DeliveryLog.sent_at.desc()).limit(50).all()
+    return jsonify(
+        {
+            "notifications": [n.to_dict() for n in notifs],
+            "delivery_logs": [l.to_dict() for l in logs],
+        }
+    )

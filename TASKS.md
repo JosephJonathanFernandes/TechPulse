@@ -41,3 +41,7 @@
 - [x] **V6.1 — CVE & KEV Radar**: `app/intelligence/cve_tracker.py`, `/cves`, `GET /api/cves`
 - [x] **V6.2 — Ops Console & Source Recovery**: `/ops`, `POST /api/ops/backup`, `POST /api/ops/prune`, `POST /api/sources/<id>/reset`
 - [x] **V6.3 — Tests & Verification**: `tests/test_v6_ops_and_cve_radar.py`, 30-route smoke test, commits & push
+
+## V7 — OPML Portability & Delivery Audit API
+- [x] **V7.1 — OPML 2.0 Import/Export**: `app/services/opml_service.py`, `/api/sources/export.opml`, `/api/sources/import.opml`, `/sources` UI button
+- [x] **V7.2 — Delivery Audit & Tests**: `GET /api/notifications/logs`, `tests/test_v7_opml_and_delivery.py`, full pytest & push
