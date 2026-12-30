@@ -1,114 +1,98 @@
 # TechPulse — Personal Technology Intelligence System
 
-TechPulse monitors AI, cybersecurity, quantum computing, computer science, emerging technologies, and industry developments from reliable RSS feeds and official APIs. It deduplicates coverage, clusters related articles into underlying **events**, computes deterministic explainable importance scores, optionally generates verifiable technical explanations via an LLM adapter, renders a dark intelligence dashboard, and delivers low-noise critical alerts and daily briefings via the official Meta WhatsApp Cloud API (with a safe local test mode).
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/flask-3.1%2B-black.svg)](https://flask.palletsprojects.com/)
+[![SQLite FTS5](https://img.shields.io/badge/sqlite-WAL%20%2B%20FTS5-003B57.svg)](https://www.sqlite.org/)
+[![CI](https://github.com/JosephJonathanFernandes/TechPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/JosephJonathanFernandes/TechPulse/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Designed to run smoothly on **Windows 11, 8 GB RAM, Intel i5, CPU-only** with zero local GPU or heavy embedding models required.
+**TechPulse** is a CPU-only, event-centric personal technology intelligence system that monitors **AI**, **Cybersecurity**, **Quantum Computing**, **Computer Science**, **Emerging Tech**, and **Industry** developments. It deduplicates and clusters multi-source coverage into underlying **events**, computes deterministic explainable importance scores, builds a cross-domain knowledge graph, detects weak signals and topic bursts, and delivers briefings via a dark web dashboard and the official **Meta WhatsApp Cloud API**.
+
+Designed to run smoothly on **Windows 11 (8 GB RAM, Intel i5, no GPU)** or in **Docker**.
+
+---
+
+## Key Capabilities
+
+- **Event-Centric Ingestion (`app/collectors/`)**: 22 pre-configured RSS/Atom feeds and official JSON APIs (**CISA KEV**, **NIST NVD v2**), URL canonicalization, `robots.txt` compliance, per-source fault isolation, HTML `<link>` feed auto-discovery, 5-failure auto-quarantine, and **OPML 2.0** import/export.
+- **Deterministic Intelligence Pipeline (`app/intelligence/`)**:
+  - Multi-label domain & technical tag classification
+  - TF-IDF & CPU-only LSA (`TruncatedSVD`) event clustering with false-merge guards
+  - Explainable scoring (`I = 0.25N + 0.25T + 0.20P + 0.15C + 0.15R`) with confirmed critical security overrides and separate `verification_status`
+  - **SQLite FTS5 BM25** full-text search (`/search`) with Porter stemming & snippet highlighting
+  - **Knowledge Graph & Cross-Domain Discovery** (`/graph`) linking entities and domain intersections
+  - **Research-Paper Citation Analysis & Study Queue** (`/study`) with opt-in OpenAlex / Semantic Scholar enrichment
+  - **Statistical Anomaly Detection & Weak Signals** (`/signals`) + **CVE & KEV Radar** (`/cves`)
+  - **Custom Watchlists** (`/watchlists`) & **Executive Strategic Synthesis** (`/synthesis`)
+- **Optional Grounded AI Explanations**: Provider-abstracted LLM adapter (Gemini / OpenAI-compatible) enforcing strict JSON, source-URL citation allowlists, retry-once, and zero fabricated content when disabled.
+- **Official WhatsApp Cloud API & Briefings**: 5-gate critical alert filtering, consolidated daily digests, HMAC-SHA256 webhook verification, safe local test mode, persistent `BriefingSnapshot` archive (`/briefings`), and CSV/JSON/Markdown exports.
+- **Operations & Diagnostics (`/ops`)**: Live SQLite/WAL metrics, one-click hot backups, log retention pruning, and quarantined source recovery.
+
+---
 
 ## Quick Start (Windows PowerShell)
 
 ```powershell
-cd c:\Users\Joseph\Desktop\projects\techpulse
+git clone https://github.com/JosephJonathanFernandes/TechPulse.git
+cd TechPulse
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
 
-# Initialize database schema, seed 22 sources + tags + local user
+# Initialize database, seed 22 sources + tags + watchlists
 .\.venv\Scripts\flask.exe --app app db upgrade
 .\.venv\Scripts\python.exe scripts\seed_sources.py
 
-# Optional: populate offline demo events to explore immediately
+# Optional: populate offline demo events & V2/V4 indexes
 .\.venv\Scripts\python.exe scripts\seed_demo_data.py
+.\.venv\Scripts\python.exe scripts\run_v4_reindex.py
 
-# Start the web dashboard (http://127.0.0.1:5000)
-.\.venv\Scripts\python.exe app.py
+# Launch dashboard (http://127.0.0.1:5000) + standalone scheduler
+.\scripts\start_techpulse.ps1
 ```
 
-In a second terminal, run the standalone single-instance scheduler:
-
+Or run them in separate terminals:
 ```powershell
-cd c:\Users\Joseph\Desktop\projects\techpulse
+.\.venv\Scripts\python.exe app.py
 .\.venv\Scripts\python.exe -m app.scheduler.scheduler
 ```
 
-## Useful CLI Scripts
-
-| Command | Purpose |
-|---|---|
-| `.\.venv\Scripts\python.exe scripts\seed_sources.py` | Idempotently seed 22 official RSS/API sources, taxonomy tags, and default local user |
-| `.\.venv\Scripts\python.exe scripts\seed_demo_data.py` | Populate realistic offline events & verified summaries through the real pipeline |
-| `.\.venv\Scripts\python.exe scripts\run_collection.py` | Execute a collection + classification + clustering + scoring cycle (`--category`, `--source-id`) |
-| `.\.venv\Scripts\python.exe scripts\check_sources.py` | Dry-run connectivity & latency check across all enabled RSS/API sources |
-| `.\.venv\Scripts\python.exe scripts\run_v2_analysis.py` | Rebuild V2 knowledge graph, cross-domain bridges, research paper index, and anomaly signals |
-| `.\.venv\Scripts\python.exe scripts\run_v4_reindex.py` | Rebuild V4 SQLite FTS5 BM25 search index, evaluate custom watchlists, and summarize synthesis |
-| `.\.venv\Scripts\python.exe scripts\generate_digest.py --dry-run` | Preview the formatted daily intelligence briefing (`--send` queues/delivers) |
-| `.\.venv\Scripts\python.exe scripts\evaluate_pipeline.py` | Run the 100-article labeled benchmark and print precision, recall, and F1 |
-| `.\.venv\Scripts\python.exe scripts\backup_db.py` | Hot-backup SQLite database with integrity check (`--restore <file>`) |
-| `.\.venv\Scripts\python.exe scripts\prune_old_data.py --dry-run` | Preview pruning of old logs & unlinked filtered articles (`--days 90 --vacuum`) |
-| `.\scripts\start_techpulse.ps1` | Launch both web dashboard and standalone scheduler cleanly on Windows 11 |
-| `.\scripts\install_backup_task.ps1 -DryRun` | Preview daily Windows Scheduled Task backup registration |
-
-## Docker Deployment (Optional Always-On)
+## Docker Deployment
 
 ```powershell
 Copy-Item .env.example .env
 docker compose up --build -d
 ```
 
-Runs `web` (port `127.0.0.1:5000`) and `scheduler` as separate containers sharing `./instance:/app/instance`.
+Runs `web` (`127.0.0.1:5000`) and `scheduler` as separate containers sharing `./instance:/app/instance`.
 
-## Exports & Briefings (`/briefings`)
+---
 
-- `GET /api/export/digest.md` — Markdown daily briefing with clickable source links
-- `GET /api/export/weekly.md` — Markdown weekly intelligence report
-- `GET /api/export/events.csv` — CSV event export
-- `GET /api/export/events.json` — JSON archive export
-- `POST /api/sources/<id>/test` — Live dry-run source connectivity test (zero DB writes)
+## CLI & Operations Reference
 
-## Running Tests
+| Command | Purpose |
+|---|---|
+| `.\.venv\Scripts\python.exe scripts\seed_sources.py` | Idempotently seed 22 sources, 23 tags, default user, and 3 watchlists |
+| `.\.venv\Scripts\python.exe scripts\seed_demo_data.py` | Populate offline demo events, grounded summaries, and V2 graph |
+| `.\.venv\Scripts\python.exe scripts\run_collection.py` | Run live collection + intelligence pipeline (`--category`, `--source-id`) |
+| `.\.venv\Scripts\python.exe scripts\check_sources.py` | Dry-run connectivity & latency check across all enabled sources |
+| `.\.venv\Scripts\python.exe scripts\run_v2_analysis.py` | Rebuild V2 knowledge graph, paper index, and anomaly signals |
+| `.\.venv\Scripts\python.exe scripts\run_v4_reindex.py` | Rebuild SQLite FTS5 BM25 index and evaluate custom watchlists |
+| `.\.venv\Scripts\python.exe scripts\generate_digest.py --dry-run` | Preview formatted daily briefing (`--send` queues/delivers) |
+| `.\.venv\Scripts\python.exe scripts\evaluate_pipeline.py` | Run 100-article labeled benchmark (precision, recall, F1) |
+| `.\.venv\Scripts\python.exe scripts\backup_db.py` | Online SQLite hot backup + integrity check (`--restore <file>`) |
+| `.\.venv\Scripts\python.exe scripts\prune_old_data.py --dry-run` | Preview pruning of old logs & unlinked filtered articles |
+| `.\.venv\Scripts\pytest.exe -v` | Run the full 55-test automated suite |
 
-```powershell
-.\.venv\Scripts\pytest.exe -v
-```
-
-## Optional LLM Technical Explanations
-
-Set in `.env` (never commit `.env`):
-
-```env
-AI_ENABLED=true
-AI_PROVIDER=gemini   # or openai (OpenAI-compatible endpoint)
-AI_API_KEY=your-key
-AI_MODEL=gemini-2.5-flash
-```
-
-When `AI_ENABLED=false`, TechPulse still works end-to-end with deterministic scoring and structured source facts — no fabricated AI prose is ever generated.
-
-## Optional Official WhatsApp Cloud API
-
-TechPulse uses Meta's official [WhatsApp Business Platform Cloud API](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview). By default `WHATSAPP_ENABLED=false` and `WHATSAPP_TEST_MODE=true`, so notifications are safely printed/logged locally.
-
-```env
-WHATSAPP_ENABLED=true
-WHATSAPP_TEST_MODE=false
-WHATSAPP_ACCESS_TOKEN=...
-WHATSAPP_PHONE_NUMBER_ID=...
-WHATSAPP_BUSINESS_ACCOUNT_ID=...
-WHATSAPP_API_VERSION=v21.0
-WHATSAPP_RECIPIENT=91XXXXXXXXXX
-WHATSAPP_WEBHOOK_VERIFY_TOKEN=...
-META_APP_SECRET=...
-```
-
-Webhook endpoints:
-- `GET /api/webhooks/whatsapp` — Meta `hub.challenge` verification
-- `POST /api/webhooks/whatsapp` — HMAC-SHA256 verified asynchronous delivery status updates
+---
 
 ## Documentation
 
-- [SPEC.md](SPEC.md) — Functional & non-functional requirements (F01–F09)
-- [ARCHITECTURE.md](ARCHITECTURE.md) — System design, ER diagram, and processing pipeline
-- [ROADMAP.md](ROADMAP.md) — Milestones M1–M8
-- [TASKS.md](TASKS.md) — Implementation progress checklist
-- [SOURCE_POLICY.md](SOURCE_POLICY.md) — Source quality, ethics, and verification policy
+- [SPEC.md](SPEC.md) — Functional & non-functional requirements
+- [ARCHITECTURE.md](ARCHITECTURE.md) — Modular monolith design, ER diagram, and V2 modules
+- [ROADMAP.md](ROADMAP.md) — V1–V7 milestones
+- [TASKS.md](TASKS.md) — Implementation checklist
+- [SOURCE_POLICY.md](SOURCE_POLICY.md) — Source reliability rubric & verification policy
 - [SCORING.md](SCORING.md) — Deterministic importance scoring methodology
-- [TESTING.md](TESTING.md) — Test matrix and 100-article evaluation protocol
+- [TESTING.md](TESTING.md) — Test matrix & 100-article benchmark protocol
+- [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [LICENSE](LICENSE)
