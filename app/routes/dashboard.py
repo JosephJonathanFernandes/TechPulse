@@ -197,14 +197,25 @@ def trends_page():
 
 @dashboard_bp.route("/saved")
 def saved_page():
+    from app.models import SavedEvent
+
     user = get_default_user()
     events = query_events(saved_user_id=user.id, limit=100) if user else []
     saved_ids = {e.id for e in events}
+    notes_map = (
+        {
+            r.event_id: r.notes
+            for r in SavedEvent.query.filter_by(user_id=user.id).all()
+        }
+        if user
+        else {}
+    )
     return render_template(
         "saved.html",
         active_page="saved",
         events=events,
         saved_ids=saved_ids,
+        notes_map=notes_map,
     )
 
 
@@ -402,4 +413,73 @@ def ops_page():
         active_page="ops",
         diag=diag,
         quarantined_sources=quarantined,
+    )
+
+
+@dashboard_bp.route("/api-docs")
+def api_docs_page():
+    api_groups = [
+        (
+            "Core & Events",
+            [
+                ("GET", "/api/health", "Liveness & DB counts"),
+                ("GET", "/api/events", "List active events (filterable)"),
+                ("GET", "/api/events/<id>", "Full event details, scores, summary"),
+                ("POST", "/api/events/<id>/save", "Toggle bookmark"),
+                ("POST", "/api/events/<id>/notes", "Save personal study notes"),
+                ("POST", "/api/events/<id>/feedback", "Submit adaptive feedback"),
+                ("POST", "/api/events/<id>/summarize", "Trigger LLM explanation"),
+                ("GET", "/api/articles", "List collected articles"),
+            ],
+        ),
+        (
+            "V2 Graph, Citations & Signals",
+            [
+                ("GET", "/api/graph", "Knowledge graph nodes, edges & bridges"),
+                ("GET", "/api/events/<id>/connections", "Entities & bridges for an event"),
+                ("GET", "/api/signals", "List active anomaly & weak signals"),
+                ("POST", "/api/signals/detect", "Rebuild graph & run 4 anomaly detectors"),
+                ("GET", "/api/papers", "List indexed research papers"),
+                ("POST", "/api/papers/<id>/enrich", "Enrich citations via OpenAlex/S2"),
+                ("GET", "/api/study-queue", "Personalized Worth Studying Next queue"),
+            ],
+        ),
+        (
+            "V3–V4 Search, Watchlists & Exports",
+            [
+                ("GET", "/api/search", "SQLite FTS5 BM25 search"),
+                ("POST", "/api/search/reindex", "Rebuild events_fts virtual table"),
+                ("GET", "/api/watchlists", "List custom watch rules & matches"),
+                ("POST", "/api/watchlists", "Create custom watch rule"),
+                ("POST", "/api/watchlists/evaluate", "Evaluate all rules against events"),
+                ("GET", "/api/synthesis", "Strategic multi-event synthesis JSON"),
+                ("GET", "/api/export/events.csv", "Download events CSV"),
+                ("GET", "/api/export/events.json", "Download events JSON archive"),
+                ("GET", "/api/export/digest.md", "Download daily briefing Markdown"),
+                ("GET", "/api/export/weekly.md", "Download weekly report Markdown"),
+                ("GET", "/api/export/synthesis.md", "Download strategic synthesis Markdown"),
+            ],
+        ),
+        (
+            "V5–V7 Sources, CVE Radar, Ops & Notifications",
+            [
+                ("GET", "/api/cves", "Aggregated CVE & CISA KEV radar"),
+                ("GET", "/api/sources", "List configured RSS/API sources"),
+                ("POST", "/api/sources/discover", "Auto-discover RSS/Atom from homepage"),
+                ("POST", "/api/sources/<id>/test", "Dry-run source connectivity test"),
+                ("POST", "/api/sources/<id>/reset", "Reset quarantined source"),
+                ("GET", "/api/sources/export.opml", "Export sources as OPML 2.0"),
+                ("POST", "/api/sources/import.opml", "Import OPML 2.0 feed list"),
+                ("POST", "/api/briefings/snapshot", "Save immutable briefing snapshot"),
+                ("GET", "/api/diagnostics", "SQLite, WAL, FTS5 & backup telemetry"),
+                ("POST", "/api/ops/backup", "Trigger online SQLite hot backup"),
+                ("POST", "/api/ops/prune", "Prune expired logs & filtered articles"),
+                ("GET", "/api/notifications/logs", "Inspect notifications & delivery logs"),
+            ],
+        ),
+    ]
+    return render_template(
+        "api_docs.html",
+        active_page="api_docs",
+        api_groups=api_groups,
     )

@@ -491,3 +491,23 @@ async function resetSourceQuarantine(sourceId, btn) {
     alert("Failed to reset source.");
   }
 }
+
+async function saveEventNotes(eventId, btn) {
+  const input = document.getElementById(`note-input-${eventId}`);
+  const statusEl = document.getElementById(`note-status-${eventId}`);
+  if (!input) return;
+  if (btn) btn.disabled = true;
+  try {
+    const resp = await fetch(`/api/events/${eventId}/notes`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ notes: input.value }),
+    });
+    if (resp.ok && statusEl) {
+      statusEl.textContent = "Saved ✓";
+      setTimeout(() => { statusEl.textContent = ""; }, 2000);
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}

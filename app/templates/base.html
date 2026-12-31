@@ -85,6 +85,9 @@
       <a href="{{ url_for('dashboard.ops_page') }}" class="tp-nav-link {{ 'active' if active_page == 'ops' }}">
         <span>Ops &amp; Health</span>
       </a>
+      <a href="{{ url_for('dashboard.api_docs_page') }}" class="tp-nav-link {{ 'active' if active_page == 'api_docs' }}">
+        <span>API Explorer</span>
+      </a>
 
       <div class="mt-auto pt-3 px-2 small" style="color: var(--tp-text-dim); border-top: 1px solid var(--tp-border);">
         <div>{{ app_timezone }}</div>

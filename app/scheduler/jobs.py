@@ -119,3 +119,24 @@ def job_v2_intelligence_refresh(app) -> None:
             papers,
             anomalies,
         )
+
+
+def job_weekly_snapshot(app) -> None:
+    """Persist immutable weekly_report and strategic_synthesis snapshots."""
+    with app.app_context():
+        from app.services.export_service import save_briefing_snapshot
+
+        tz_name = app.config.get("TIMEZONE", "Asia/Kolkata")
+        base_url = app.config.get("DASHBOARD_BASE_URL", "http://127.0.0.1:5000")
+        s1 = save_briefing_snapshot("weekly_report", tz_name=tz_name, dashboard_base_url=base_url)
+        s2 = save_briefing_snapshot("strategic_synthesis", tz_name=tz_name, dashboard_base_url=base_url)
+        logger.info("Saved weekly snapshots: #%s, #%s", s1.id, s2.id)
+
+
+def job_weekly_prune(app) -> None:
+    """Prune operational logs and unlinked filtered articles older than 90 days."""
+    with app.app_context():
+        from scripts.prune_old_data import prune_database
+
+        stats = prune_database(days=90, dry_run=False, vacuum=False)
+        logger.info("Weekly DB retention prune: %s", stats)

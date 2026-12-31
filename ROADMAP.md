@@ -54,3 +54,10 @@
 |---|---|---|
 | **V7.1** | OPML 2.0 Import / Export | `opml_service.py`, `GET /api/sources/export.opml`, `POST /api/sources/import.opml`, **Export OPML** button on `/sources`. |
 | **V7.2** | Delivery Audit API | `GET /api/notifications/logs` exposing queued/sent/test-logged notifications and `DeliveryLog` history. |
+
+## V8 — Study Annotations, Weekly Automation & API Explorer (Complete)
+| Milestone | Name | Completion Criterion |
+|---|---|---|
+| **V8.1** | Saved Event Study Notes | `POST /api/events/<id>/notes` and inline editable study notes on `/saved`. |
+| **V8.2** | Weekly Scheduler Automation | `job_weekly_snapshot` & `job_weekly_prune` registered in `scheduler.py`. |
+| **V8.3** | Interactive API Explorer | `/api-docs` page with live GET response inspector. |

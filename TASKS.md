@@ -45,3 +45,7 @@
 ## V7 — OPML Portability & Delivery Audit API
 - [x] **V7.1 — OPML 2.0 Import/Export**: `app/services/opml_service.py`, `/api/sources/export.opml`, `/api/sources/import.opml`, `/sources` UI button
 - [x] **V7.2 — Delivery Audit & Tests**: `GET /api/notifications/logs`, `tests/test_v7_opml_and_delivery.py`, full pytest & push
+
+## V8 — Study Annotations, Weekly Automation & API Explorer
+- [x] **V8.1 — Saved Event Study Notes**: `POST /api/events/<id>/notes`, `/saved` inline notes UI
+- [x] **V8.2 — Weekly Scheduler & API Explorer**: `job_weekly_snapshot`, `job_weekly_prune`, `/api-docs`, `tests/test_v8_notes_and_apidocs.py`

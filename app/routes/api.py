@@ -104,6 +104,28 @@ def save_event(event_id: int):
     return jsonify({"event_id": event.id, "saved": saved})
 
 
+@api_bp.route("/events/<int:event_id>/notes", methods=["POST"])
+def update_event_notes_api(event_id: int):
+    from app.models import SavedEvent
+
+    event = db.session.get(Event, event_id)
+    if not event:
+        return jsonify({"error": "Event not found"}), 404
+    user = get_default_user()
+    if not user:
+        return jsonify({"error": "No user configured"}), 400
+    body = request.get_json(silent=True) or {}
+    notes = str(body.get("notes") or "")[:4000]
+    row = SavedEvent.query.filter_by(user_id=user.id, event_id=event.id).first()
+    if not row:
+        row = SavedEvent(user_id=user.id, event_id=event.id, notes=notes)
+        db.session.add(row)
+    else:
+        row.notes = notes
+    db.session.commit()
+    return jsonify({"event_id": event.id, "notes": row.notes, "saved": True})
+
+
 @api_bp.route("/events/<int:event_id>/merge", methods=["POST"])
 def merge_event_route(event_id: int):
     body = request.get_json(silent=True) or {}

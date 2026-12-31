@@ -2,12 +2,22 @@
 {% block title %}Saved Events — TechPulse{% endblock %}
 {% block content %}
 <div class="mb-3">
-  <h4 class="fw-bold mb-0">Saved Developments</h4>
-  <div class="small" style="color: var(--tp-text-muted);">Bookmarked events for deeper technical study ({{ events|length }})</div>
+  <h4 class="fw-bold mb-0">Saved Developments &amp; Study Notes</h4>
+  <div class="small" style="color: var(--tp-text-muted);">Bookmarked events with personal research annotations ({{ events|length }})</div>
 </div>
 
 {% for ev in events %}
   {% include "_event_row.html" %}
+  <div class="tp-card mb-3 ms-md-4 py-2 px-3">
+    <div class="d-flex justify-content-between align-items-center mb-1">
+      <span class="small fw-semibold text-secondary">Personal Study Notes</span>
+      <span id="note-status-{{ ev.id }}" class="small text-success"></span>
+    </div>
+    <div class="d-flex gap-2">
+      <textarea id="note-input-{{ ev.id }}" rows="2" class="form-control form-control-sm form-control-tp" placeholder="Add key takeaways, architecture notes, or follow-up questions…">{{ notes_map.get(ev.id, '') }}</textarea>
+      <button class="btn btn-sm btn-outline-info align-self-end text-nowrap" onclick="saveEventNotes({{ ev.id }}, this)">Save Note</button>
+    </div>
+  </div>
 {% else %}
   <div class="tp-card small text-secondary">
     No saved events yet. Click <strong>Save ☆</strong> on any development to bookmark it here.

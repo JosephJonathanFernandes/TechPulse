@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}API Explorer — TechPulse{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0">TechPulse REST API Explorer</h4>
+    <div class="small" style="color: var(--tp-text-muted);">Interactive reference for all V1–V8 JSON, Markdown, CSV, OPML, and webhook endpoints</div>
+  </div>
+  <a href="/api/health" target="_blank" class="btn btn-sm btn-outline-success">Health Check ↗</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    {% for group, endpoints in api_groups %}
+    <div class="tp-card mb-3 p-0 overflow-hidden">
+      <div class="tp-card-header px-3 pt-3 pb-2 mb-0"><h6 class="tp-card-title">{{ group }}</h6></div>
+      <div class="table-responsive">
+        <table class="table table-dark-tp table-hover mb-0 small align-middle">
+          <thead><tr><th class="ps-3">Method</th><th>Path</th><th>Description</th><th class="pe-3 text-end">Try</th></tr></thead>
+          <tbody>
+            {% for method, path, desc in endpoints %}
+            <tr>
+              <td class="ps-3"><span class="tp-badge {{ 'tp-badge-confirmed' if method == 'GET' else ('tp-badge-important' if method == 'POST' else 'tp-badge-critical') }}">{{ method }}</span></td>
+              <td><code>{{ path }}</code></td>
+              <td class="text-secondary">{{ desc }}</td>
+              <td class="pe-3 text-end">
+                {% if method == 'GET' and '<' not in path %}
+                  <button class="btn btn-sm btn-outline-info py-0 px-2" onclick="tryApiGet('{{ path }}')">Try</button>
+                {% else %}
+                  <span class="text-secondary">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="col-lg-5">
+    <div class="tp-card sticky-top" style="top: 74px;">
+      <div class="tp-card-header">
+        <h6 class="tp-card-title">Live Response Inspector</h6>
+        <span id="apiTryStatus" class="small text-secondary">Click any GET "Try" button</span>
+      </div>
+      <pre id="apiTryOutput" class="small mb-0 p-3 rounded" style="background: var(--tp-bg); color: var(--tp-text-muted); max-height: 520px; overflow: auto; white-space: pre-wrap;">Ready.</pre>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function tryApiGet(path) {
+  const statusEl = document.getElementById("apiTryStatus");
+  const outEl = document.getElementById("apiTryOutput");
+  if (statusEl) statusEl.textContent = `GET ${path}…`;
+  try {
+    const resp = await fetch(path);
+    if (statusEl) statusEl.textContent = `HTTP ${resp.status} (${path})`;
+    const text = await resp.text();
+    try {
+      outEl.textContent = JSON.stringify(JSON.parse(text), null, 2);
+    } catch {
+      outEl.textContent = text;
+    }
+  } catch (err) {
+    if (statusEl) statusEl.textContent = "Error";
+    outEl.textContent = err.message;
+  }
+}
+</script>
+{% endblock %}

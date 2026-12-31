@@ -166,6 +166,28 @@ def build_scheduler(app) -> BlockingScheduler:
         max_instances=1,
         coalesce=True,
     )
+    scheduler.add_job(
+        jobs.job_weekly_snapshot,
+        "cron",
+        day_of_week="sun",
+        hour=21,
+        minute=0,
+        args=[app],
+        id="weekly_snapshot",
+        max_instances=1,
+        coalesce=True,
+    )
+    scheduler.add_job(
+        jobs.job_weekly_prune,
+        "cron",
+        day_of_week="sun",
+        hour=3,
+        minute=30,
+        args=[app],
+        id="weekly_prune",
+        max_instances=1,
+        coalesce=True,
+    )
     return scheduler
 
 

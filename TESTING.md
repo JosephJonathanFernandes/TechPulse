@@ -22,6 +22,7 @@ Run with:
 | `tests/test_v5_resilience_and_snapshots.py` | HTML `<link rel='alternate'>` feed discovery, 5-failure source auto-quarantine & recovery, `BriefingSnapshot` archive & `.md` download, `prune_database` retention, `GET /api/diagnostics` |
 | `tests/test_v6_ops_and_cve_radar.py` | `build_cve_radar()` aggregation & sorting, `/cves` & `/api/cves`, `/ops` console, `POST /api/sources/<id>/reset`, `POST /api/ops/prune`, `POST /api/ops/backup` |
 | `tests/test_v7_opml_and_delivery.py` | OPML 2.0 export/import roundtrip & idempotent duplicate skipping, `GET /api/notifications/logs` |
+| `tests/test_v8_notes_and_apidocs.py` | Saved event personal study notes API & UI, `/api-docs` explorer, `job_weekly_snapshot` & `job_weekly_prune` |
 
 ## 2. 100-Article Labeled Evaluation Benchmark
 Run with:
