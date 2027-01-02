@@ -1161,3 +1161,75 @@ def export_saved_events_api():
             headers={"Content-Disposition": 'attachment; filename="techpulse_saved_events.csv"'},
         )
     return jsonify({"count": len(items), "saved": items})
+
+
+@api_bp.route("/articles/ingest", methods=["POST"])
+def ingest_article_api():
+    import hashlib
+    from app.collectors.base import canonicalize_url
+    from app.intelligence.classifier import classify_text
+    from app.intelligence.deduplicator import compute_content_hash
+    from app.models import EventArticle
+
+    payload = request.get_json(silent=True) or {}
+    title = (payload.get("title") or "").strip()
+    url = (payload.get("url") or "").strip()
+    description = (payload.get("description") or "").strip()
+    source_name = (payload.get("source_name") or "Manual Capture").strip()
+
+    if not title or not url:
+        return jsonify({"error": "Both 'title' and 'url' are required"}), 400
+
+    canonical = canonicalize_url(url)
+    existing = Article.query.filter_by(canonical_url=canonical).first()
+    if existing:
+        return jsonify({"status": "duplicate", "article_id": existing.id}), 200
+
+    source = Source.query.filter_by(name=source_name).first()
+    if not source:
+        source = Source(
+            name=source_name,
+            url=url,
+            feed_url=url,
+            domain=canonical.split("/")[2] if "://" in canonical else "manual",
+            category="INDUSTRY",
+            adapter_type="manual",
+            reliability_score=0.8,
+            enabled=False,
+        )
+        db.session.add(source)
+        db.session.flush()
+
+    article = Article(
+        source_id=source.id,
+        title=title,
+        url=url,
+        canonical_url=canonical,
+        normalized_title_hash=hashlib.sha256(title.lower().encode("utf-8")).hexdigest(),
+        description=description,
+        published_at=utcnow(),
+        content_hash=compute_content_hash(f"{title} {description}"),
+    )
+    db.session.add(article)
+    db.session.flush()
+
+    cls_res = classify_text(f"{title} {description}")
+    event = Event(
+        title=title,
+        description=description,
+        primary_category=cls_res.primary_category,
+    )
+    db.session.add(event)
+    db.session.flush()
+    db.session.add(EventArticle(event_id=event.id, article_id=article.id, similarity_score=1.0))
+    score_and_persist_event(event)
+    db.session.commit()
+    return jsonify(
+        {
+            "status": "ingested",
+            "article_id": article.id,
+            "event_id": event.id,
+            "primary_category": event.primary_category,
+            "score": round(event.latest_score or 0.0, 1),
+        }
+    ), 201

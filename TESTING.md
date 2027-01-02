@@ -40,3 +40,4 @@ Target thresholds:
 - Duplicate Notification Rate == `0.0%`
 
 - `tests/test_v9_related_triage_velocity.py`: Related events API, event triage, 7-day domain velocity, and saved events JSON/CSV export.
+- `tests/test_v10_ui_and_ingest.py`: Trends velocity UI cards, saved export buttons, and manual article quick-ingest API.

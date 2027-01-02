@@ -181,10 +181,35 @@ def research_page():
 
 @dashboard_bp.route("/trends")
 def trends_page():
+    from datetime import timedelta
+    from app.extensions import utcnow
+
     topics = detect_trending_topics(recent_hours=72, baseline_days=14, limit=15)
     weekly = build_weekly_report()
     volume_series = get_daily_volume_series(days=7)
     domain_dist = get_domain_distribution()
+
+    now = utcnow()
+    cur_start = now - timedelta(days=7)
+    prev_start = now - timedelta(days=14)
+    domains = ["AI", "CYBERSECURITY", "QUANTUM", "COMPUTER_SCIENCE", "EMERGING_TECH", "INDUSTRY"]
+    velocity = []
+    for domain in domains:
+        cur_count = Event.query.filter(
+            Event.status == "active",
+            Event.primary_category == domain,
+            Event.last_seen_at >= cur_start,
+        ).count()
+        prev_count = Event.query.filter(
+            Event.status == "active",
+            Event.primary_category == domain,
+            Event.last_seen_at >= prev_start,
+            Event.last_seen_at < cur_start,
+        ).count()
+        delta = cur_count - prev_count
+        pct = round((delta / prev_count) * 100.0, 1) if prev_count > 0 else (100.0 if cur_count > 0 else 0.0)
+        velocity.append({"domain": domain, "current_7d": cur_count, "previous_7d": prev_count, "delta": delta, "pct_change": pct})
+
     return render_template(
         "trends.html",
         active_page="trends",
@@ -192,6 +217,7 @@ def trends_page():
         weekly=weekly,
         volume_series=volume_series,
         domain_dist=domain_dist,
+        velocity=velocity,
     )
 
 

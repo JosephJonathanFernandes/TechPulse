@@ -51,3 +51,4 @@
 - [x] **V8.2 — Weekly Scheduler & API Explorer**: `job_weekly_snapshot`, `job_weekly_prune`, `/api-docs`, `tests/test_v8_notes_and_apidocs.py`
 
 - [x] V9: Related Events API, Event Reading Triage (`unread`/`reading`/`reviewed`), 7-day Domain Velocity API, and Saved Events JSON/CSV export
+- [x] V10: Domain Velocity UI cards on `/trends`, Export JSON/CSV buttons on `/saved`, and `POST /api/articles/ingest`

@@ -6,6 +6,24 @@
   <div class="small" style="color: var(--tp-text-muted);">Velocity comparison of recent mentions vs trailing baseline window</div>
 </div>
 
+{% if velocity %}
+<div class="row g-2 mb-3">
+  {% for v in velocity %}
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="tp-card py-2 px-3 h-100">
+      <div class="small text-secondary fw-semibold text-truncate">{{ v.domain }}</div>
+      <div class="d-flex align-items-baseline justify-content-between mt-1">
+        <span class="fs-5 fw-bold">{{ v.current_7d }}</span>
+        <span class="small {{ 'text-success' if v.delta >= 0 else 'text-danger' }}">
+          {{ '+' if v.delta > 0 else '' }}{{ v.delta }} ({{ '+' if v.pct_change > 0 else '' }}{{ v.pct_change }}%)
+        </span>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
 <div class="row g-3 mb-3">
   <div class="col-md-7">
     <div class="tp-card h-100">
