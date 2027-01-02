@@ -1034,3 +1034,130 @@ def notification_logs_api():
             "delivery_logs": [l.to_dict() for l in logs],
         }
     )
+
+
+@api_bp.route("/events/<int:event_id>/related")
+def related_events_api(event_id: int):
+    from app.services.event_service import get_related_events
+
+    event = db.session.get(Event, event_id)
+    if not event:
+        return jsonify({"error": "Event not found"}), 404
+    limit = min(request.args.get("limit", type=int) or 5, 20)
+    related = get_related_events(event, limit=limit)
+    return jsonify(
+        {
+            "event_id": event.id,
+            "count": len(related),
+            "related": [e.to_dict() for e in related],
+        }
+    )
+
+
+@api_bp.route("/events/<int:event_id>/triage", methods=["POST"])
+def triage_event_api(event_id: int):
+    import json
+    from app.models import AuditLog
+
+    event = db.session.get(Event, event_id)
+    if not event:
+        return jsonify({"error": "Event not found"}), 404
+    payload = request.get_json(silent=True) or {}
+    triage = (payload.get("triage") or "").strip().lower()
+    if triage not in {"unread", "reading", "reviewed"}:
+        return jsonify({"error": "triage must be one of: unread, reading, reviewed"}), 400
+    db.session.add(
+        AuditLog(
+            action="event_triage",
+            entity_type="event",
+            entity_id=event.id,
+            details=json.dumps({"triage": triage}),
+        )
+    )
+    db.session.commit()
+    return jsonify({"event_id": event.id, "triage": triage})
+
+
+@api_bp.route("/trends/velocity")
+def trends_velocity_api():
+    from datetime import timedelta
+
+    now = utcnow()
+    cur_start = now - timedelta(days=7)
+    prev_start = now - timedelta(days=14)
+    domains = ["AI", "CYBERSECURITY", "QUANTUM", "COMPUTER_SCIENCE", "EMERGING_TECH", "INDUSTRY"]
+
+    rows = []
+    for domain in domains:
+        cur_count = Event.query.filter(
+            Event.status == "active",
+            Event.primary_category == domain,
+            Event.last_seen_at >= cur_start,
+        ).count()
+        prev_count = Event.query.filter(
+            Event.status == "active",
+            Event.primary_category == domain,
+            Event.last_seen_at >= prev_start,
+            Event.last_seen_at < cur_start,
+        ).count()
+        delta = cur_count - prev_count
+        pct = round((delta / prev_count) * 100.0, 1) if prev_count > 0 else (100.0 if cur_count > 0 else 0.0)
+        rows.append(
+            {
+                "domain": domain,
+                "current_7d": cur_count,
+                "previous_7d": prev_count,
+                "delta": delta,
+                "pct_change": pct,
+            }
+        )
+    return jsonify({"window_days": 7, "velocity": rows})
+
+
+@api_bp.route("/saved/export")
+def export_saved_events_api():
+    import csv
+    import io
+    from app.models import SavedEvent
+
+    user = get_default_user()
+    if not user:
+        return jsonify({"saved": []})
+    saved_rows = (
+        SavedEvent.query.filter_by(user_id=user.id)
+        .order_by(SavedEvent.saved_at.desc())
+        .all()
+    )
+    items = []
+    for s in saved_rows:
+        ev = s.event
+        if not ev:
+            continue
+        items.append(
+            {
+                "event_id": ev.id,
+                "title": ev.title,
+                "category": ev.primary_category,
+                "priority": ev.priority,
+                "score": round(ev.latest_score or 0.0, 1),
+                "notes": getattr(s, "notes", "") or "",
+                "saved_at": s.saved_at.isoformat() if s.saved_at else "",
+            }
+        )
+
+    fmt = (request.args.get("format") or "json").strip().lower()
+    if fmt == "csv":
+        buf = io.StringIO()
+        writer = csv.DictWriter(
+            buf,
+            fieldnames=["event_id", "title", "category", "priority", "score", "notes", "saved_at"],
+        )
+        writer.writeheader()
+        writer.writerows(items)
+        return Response(
+            buf.getvalue(),
+            status=200,
+            mimetype="text/csv; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="techpulse_saved_events.csv"'},
+        )
+    return jsonify({"count": len(items), "saved": items})

@@ -61,3 +61,5 @@
 | **V8.1** | Saved Event Study Notes | `POST /api/events/<id>/notes` and inline editable study notes on `/saved`. |
 | **V8.2** | Weekly Scheduler Automation | `job_weekly_snapshot` & `job_weekly_prune` registered in `scheduler.py`. |
 | **V8.3** | Interactive API Explorer | `/api-docs` page with live GET response inspector. |
+
+- **V9 (Implemented)**: Related Events API (`GET /api/events/<id>/related`), Event Reading Triage (`POST /api/events/<id>/triage`), 7-day Domain Velocity API (`GET /api/trends/velocity`), and Saved Events JSON/CSV export (`GET /api/saved/export`).
